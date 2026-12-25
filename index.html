@@ -293,6 +293,50 @@ aside{border-radius:19px;border-width:1px}aside:before{border-radius:15px;inset:
 }
 @media(max-width:370px){#forecast{font-size:11px;gap:2px}#forecast canvas{display:none}#rankForm{padding:8px}.ranking{font-size:13px;grid-template-columns:34px minmax(0,1fr) 19% 16%}}
 
+
+#coach[hidden],#skipIntro[hidden],#state[hidden]{display:none}
+#skipIntro{
+ position:absolute;left:16px;top:16px;z-index:2;display:flex;align-items:center;gap:8px;height:32px;
+ color:#885a7a;background:#fff9fcf5;border:1px solid #fff;border-radius:25px;
+ padding:0 12px;font-size:13px;font-weight:600;box-shadow:0 2px 7px #80596b30
+}
+#skipIntro span:last-child{padding-left:8px;border-left:1px solid #dabccc;color:#965274}
+#skipIntro:hover{background:#fff2e1}
+#coach{
+ position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:1;text-align:left;
+ width:max-content;max-width:95%;background:linear-gradient(125deg,#fff6e7,#fffafd 65%);
+ border:2px solid white;box-shadow:0 3px #dfaec7,0 7px 16px #70406b33;
+ border-radius:23px;padding:9px 19px 9px 9px;display:flex;gap:9px;align-items:center;
+ font-size:14px;color:#73526b;line-height:1.55
+}
+#coach.atCell{bottom:calc(50% + var(--guide-gap))}
+#coach.atCell:after{
+ content:'';position:absolute;width:16px;height:16px;left:50%;bottom:-8px;transform:translateX(-50%) rotate(45deg);
+ background:#fff9f5;border-bottom:2px solid #fff;border-right:2px solid #fff;
+ border-radius:0 0 5px;box-shadow:2px 2px #dfaec7
+}
+#coachPic{width:50px;height:50px;filter:drop-shadow(0 2px 2px #84467934)}
+#coachTitle{display:block;font-weight:800;font-size:17px;color:#943f6a}
+#coachText{display:block}
+.coachFocus{outline:3px solid #c36587;outline-offset:2px;animation:callAttention 1.35s ease-in-out infinite}
+@keyframes callAttention{0%,100%{outline-color:#cf759a;outline-offset:1px}50%{outline-color:#efa648;outline-offset:4px}}
+@media(prefers-reduced-motion:reduce){.coachFocus{animation:none}}
+@media(max-width:760px),(max-height:660px){
+ #coach{gap:6px;font-size:12px;line-height:1.45;padding:6px 10px 6px 6px;border-radius:17px}
+ #coachTitle{font-size:14px}#coachPic{width:38px;height:38px}
+ #coach.atCell:after{width:12px;height:12px;bottom:-6px}
+ #skipIntro{left:6px;top:6px;font-size:11px;gap:5px;height:26px;padding:0 7px}
+ #skipIntro span:last-child{padding-left:5px}
+ .coachFocus{outline-width:2px}
+}
+@media(max-height:625px) and (max-width:760px){#coach.atCell{padding-block:3px;bottom:calc(50% + var(--guide-gap) - 6px)}#coachPic{width:32px;height:32px}}
+@media(max-height:600px) and (max-width:760px){
+ header{height:40px}
+ aside{gap:3px;padding-top:5px;padding-bottom:8px}
+ #detail{min-height:56px}
+ #app{padding-top:1px}
+}
+
 </style></head>
 <body>
 <div id="app">
@@ -303,7 +347,9 @@ aside{border-radius:19px;border-width:1px}aside:before{border-radius:15px;inset:
 <div class="icons flex"><button id="help" class="icon" aria-label="玩法说明" title="玩法说明">?</button><button class="icon" id="reset" title="重新开始" aria-label="重新开始"></button></div>
 </header>
 <main>
-<section class="field"><canvas id="world" aria-label="种植区，点击格子种植，点击植物管理"></canvas><div id="state"></div><button id="wish" title="星愿手册与伙伴成长图鉴"></button><button id="sound"></button><span id="streak"></span><div id="message" role="status"></div></section>
+<section class="field"><canvas id="world" aria-label="种植区，点击格子种植，点击植物管理"></canvas><div id="state"></div>
+<button id="skipIntro" title="跳过新手引导" aria-label="跳过新手引导"><span>新手 <b id="stepNo">1 / 3</b></span><span>跳过</span></button>
+<button id="coach" aria-live="polite" hidden><canvas id="coachPic" width="130" height="130" aria-hidden="true"></canvas><span><strong id="coachTitle"></strong><span id="coachText"></span></span></button><button id="wish" title="星愿手册与伙伴成长图鉴"></button><button id="sound"></button><span id="streak"></span><div id="message" role="status"></div></section>
 <aside>
 <div id="waveBlock"><div class="top"><h2>第 <b id="num">01</b> 波</h2><button id="best" aria-label="打开排行榜"></button></div><div class="track"><i id="prog"></i></div><div id="forecast"></div></div>
 <div class="row" id="shopHead">星绒伙伴<button id="clear">取消选择</button></div>
@@ -349,7 +395,7 @@ const stamp=[];function sprites(){for(let i=0;i<9;i++){let c=document.createElem
 stamp.push(c);if(!i)$('titleIcon').getContext('2d').drawImage(c,0,0,130,130);if(i===8)forecastPic();if(i<6){let can=$('pic'+i);can.getContext('2d').drawImage(c,0,0,120,120)}}}
 const seeds=types.map(([name,act,color],i)=>{const el=document.createElement('button');el.className='seed';el.title=name+' · '+act+' ['+(i+1)+']';el.style.setProperty('--tint',color+'26');el.innerHTML='<canvas id="pic'+i+'" width="120" height="120"></canvas><div><b>'+name+'</b><div class="trait">'+act+'</div><div class="cost">'+drop+'<span></span></div></div><span class="key">'+(i+1)+'</span>';el.onclick=()=>choose(i);$('shop').append(el);return el});
 function forecastPic(){let q=$('mothface');if(q&&stamp.length===9)q.getContext('2d').drawImage(stamp[game.wave%10===0?8:7],0,0,100,100)}
-atlas.onload=()=>{sprites();paintCards();paintAlbum()};atlas.src='./plush.png';
+atlas.onload=()=>{sprites();paintCards();paintAlbum();coachPic(+$('coachPic').dataset.k||0)};atlas.src='./plush.png';
 
 let W,H,S,clock=0,mode='ready',game,enemies=[],missiles=[],dust=[],batch=[],left=0,total=0,elapsed=0,seed=0,sel=null,anchor=null,expand=false,hover=null,speed=1,notice=0,checkpoint,record=0,saved=true;
 const storeName='fireflyGarden-1-3',dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),eq=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y,core={x:0,y:0},valid=p=>p&&Math.abs(p.x)<=3&&Math.abs(p.y)<=4,clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -357,8 +403,8 @@ const fresh=()=>({dew:150,hp:3,wave:1,count:[0,0,0,0,0,0],plants:[],charge:0,kil
 function save(){try{localStorage.setItem(storeName,JSON.stringify({checkpoint,record}))}catch(e){saved=false}}
 function checkpointNow(){checkpoint=structuredClone(game);save()}
 function recover(){try{let obj=JSON.parse(localStorage.getItem(storeName));record=obj?.record||0;if(obj?.checkpoint?.hp>0){checkpoint=obj.checkpoint;game=structuredClone(checkpoint);seed=null}}catch(e){saved=false}
- if(!game){game=fresh();checkpointNow()}prepare();if(game.pending)showCards()}
-function resize(){let rect=cv.getBoundingClientRect(),r=Math.min(2,window.devicePixelRatio||1);W=rect.width;H=rect.height;S=Math.min(W/8.45,H/10.5);cv.width=Math.round(W*r);cv.height=Math.round(H*r);ctx.setTransform(r,0,0,r,0,0)}
+ if(!game){game=fresh();checkpointNow()}introSetup();prepare();if(game.pending)showCards()}
+function resize(){let rect=cv.getBoundingClientRect(),r=Math.min(2,window.devicePixelRatio||1);W=rect.width;H=rect.height;S=Math.min(W/8.45,H/10.5);cv.width=Math.round(W*r);cv.height=Math.round(H*r);ctx.setTransform(r,0,0,r,0,0);cv.parentElement.style.setProperty('--guide-gap',Math.round(S*1.6+14)+'px');if(game&&suggested)suggested=guideCell()}
 new ResizeObserver(resize).observe(cv);resize();
 function plantAt(p){return game.plants.find(t=>t.cells.some(c=>eq(c,p)))}
 function free(p){return valid(p)&&!eq(p,core)&&!plantAt(p)}
@@ -413,13 +459,14 @@ function healCore(){if(game.hp<3&&game.dew>=500){game.dew-=500;game.hp++;burst(c
 function skill(){
  if(game.charge<12)return msg('每击杀一只飞蛾积攒 1 点，攒满 12 点可释放')
  if(!['fight','pause'].includes(mode)||!enemies.some(e=>e.hp>0))return msg('飞蛾出现后可释放萤火潮汐')
- chime('meteor');game.charge=0;ring(core,9,'#dda0ff',.6);for(let e of enemies)if(e.hp>0){e.stop=2;harm(e,2+stacks('boost'),'#ffcaff')}sweep();ui()}
+ if(teachState==='skill')setIntro('off');chime('meteor');game.charge=0;ring(core,9,'#dda0ff',.6);for(let e of enemies)if(e.hp>0){e.stop=2;harm(e,2+stacks('boost'),'#ffcaff')}sweep();ui()}
 function modal(title,body,buttons){dlg.className='dialog';$('veil').hidden=false;dlg.scrollTop=0;document.querySelector('#app').inert=true;$('dlgTitle').textContent=title;$('body').innerHTML=body;$('choices').replaceChildren();for(let [txt,action,yes] of buttons){let b=document.createElement('button');b.textContent=txt;b.className=yes?'yes':'';b.onclick=()=>{$('veil').hidden=true;action?.()};$('choices').append(b)}}
-function restart(){fx=[];slow=happy=hurtCore=0;game=fresh();seed=0;speed=1;checkpointNow();prepare();msg('新花园已就绪')}
+function restart(){if(teachState==='next')setIntro('on');fx=[];slow=happy=hurtCore=0;game=fresh();seed=0;speed=1;checkpointNow();prepare();if(!introOn())msg('新花园已就绪')}
 $('reset').onclick=()=>modal('重新开始？','<p>当前花园会被清空，从第 1 波重新开始。最高波次会保留。</p>',[['继续本局'],['重新开始',restart,true]]);
-$('help').onclick=()=>modal('守夜手册','<p><b>守住金莲</b>　每只漏过的飞蛾消耗一颗心。莓红箭头提示首批来向，点植物再点地块种植。第一株紫星花适合放在金莲正上方。</p><p><b>随时布阵</b>　战斗中点植物或棋盘会暂停。点已种植物升级、浇水、出售。点金莲群体浇水或修复金莲。</p><p><b>善用露水</b>　同类越买越贵，出售返还 50 及升级费，被毁不降价。每 10 波四只首领同时来袭，尽量提前布置樱绒花。</p><p><b>萤火潮汐</b>　每击杀 12 只可释放一次，基础伤害 2 点并定身 2 秒。能量最多存 12 点。</p><p><b>星愿手册</b>　每守住 3 波选一份星愿，本局持续生效。点战场右上角的「星愿」查看加成和伙伴的五级成长。</p><p>数字 1–6 选种，空格开始或暂停，F 加速，Q 释放潮汐，Esc 取消。'+(saved?'每波结束自动保存，刷新回到波前。':'浏览器限制存档，请保持页面开启。')+'</p>',[['知道了',null,true]]);
+function helpText(){return '<p><b>守住金莲</b>　每只漏过的飞蛾消耗一颗心。莓红箭头提示首批来向，点植物再点地块种植。第一株紫星花适合放在金莲正上方。</p><p><b>随时布阵</b>　战斗中点植物或棋盘会暂停。点已种植物升级、浇水、出售。点金莲群体浇水或修复金莲。</p><p><b>善用露水</b>　同类越买越贵，出售返还 50 及升级费，被毁不降价。每 10 波四只首领同时来袭，尽量提前布置樱绒花。</p><p><b>萤火潮汐</b>　每击杀 12 只可释放一次，基础伤害 2 点并定身 2 秒。能量最多存 12 点。</p><p><b>星愿手册</b>　每守住 3 波选一份星愿，本局持续生效。点战场右上角的「星愿」查看加成和伙伴的五级成长。</p><p>数字 1–6 选种，空格开始或暂停，F 加速，Q 释放潮汐，Esc 取消。'+(saved?'每波结束自动保存，刷新回到波前。':'浏览器限制存档，请保持页面开启。')+'</p>'}
+$('help').onclick=guideHelp;
 $('clear').onclick=()=>{unselect();ui()};$('play').onclick=start;$('speed').onclick=()=>{speed=3-speed;ui()};$('spell').onclick=skill;
-window.addEventListener('keydown',e=>{if(board.open)return;if(!$('veil').hidden){if(e.code==='Space'||e.repeat)e.preventDefault();if(e.key==='Escape'&&!game.pending&&mode!=='lost')$('veil').hidden=true;return}if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;if(e.code==='Space'){e.preventDefault();start()}else if(/^[1-6]$/.test(e.key))choose(Number(e.key)-1);else if(e.key==='Escape')$('clear').click();else if(e.code==='KeyF')$('speed').click();else if(e.code==='KeyQ')skill()});
+window.addEventListener('keydown',e=>{if(board.open)return;if(!$('veil').hidden){if(e.code==='Space'||e.repeat)e.preventDefault();if(e.key==='Escape'&&!game.pending&&mode!=='lost')$('veil').hidden=true;return}if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;if(e.code==='Space'){if(e.target===skipIntro||e.target===coach)return;e.preventDefault();start()}else if(/^[1-6]$/.test(e.key))choose(Number(e.key)-1);else if(e.key==='Escape')$('clear').click();else if(e.code==='KeyF')$('speed').click();else if(e.code==='KeyQ')skill()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='fight'){mode='pause';ui()}});
 function ui(){
  $('wish').textContent='星愿 '+(game.wishes?.length||0);
@@ -442,6 +489,7 @@ function ui(){
  d.innerHTML='<h2 style="color:'+col+'">'+name+' · '+t.lv+' 级 <span class="life">'+Array.from({length:5},(_,i)=>'<i class="'+(i<t.hp?'lit':'')+'"></i>').join('')+'</span></h2><p>'+info+'</p><div class="manage">'+act(n===4?'满级':'升级',costAt(n),'upgrade',n===4||game.dew<costAt(n))+act('浇水',c,'heal',!c||c>game.dew)+act('卖出',resale(t),'sell',false,true)+'</div>';$('upgrade').onclick=upgrade;$('heal').onclick=()=>heal();$('sell').onclick=sell}
  else if(seed!==null){let [name,kind,col,desc]=types[seed];d.innerHTML='<h2 style="color:'+col+'">'+name+' · '+kind+'</h2><p>'+desc+'</p><div class="tip">'+(game.dew<price(seed)?'露水不足，试试其他植物':seed===5?'点空格放下墙的起点':game.wave===1&&!game.plants.length?'点击金莲上方的「＋」种下第一株花':'点击花园里的空格种植')+'</div>'}
  else d.innerHTML='<h2>'+(b?'赤翼首领来袭':ready?'守住中央的金莲':'守夜提示')+'</h2><p>'+(b?'四面各有一只首领，试试樱绒花的牵引。':run?'点击棋盘即可暂停布阵。点金莲可以给全场植物浇水。':'点击空格种植，点已有的植物升级或浇水。')+'</p><div class="tip">'+(ready?'守住第 '+(Math.ceil(game.wave/3)*3)+' 波可选星愿 · 莓红箭头提示来向':'击杀飞蛾可为萤火潮汐充能')+'</div>'
+ guideUI()
 }
 
 function burst(p,c,n=6){for(let i=0;i<n;i++){let a=Math.random()*PI*2,s=.35+Math.random()*1.7;dust.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5,age:0,c,r:.025+Math.random()*.04})}}
@@ -527,7 +575,7 @@ function img(k,p,r,wide=1){if(!stamp[k])return;ctx.drawImage(stamp[k],p.x-r*wide
 function textAt(x,y,s,c,size=.24){ctx.save();ctx.font='bold '+(size*S)+'px Arial, "Microsoft YaHei"';ctx.translate(x,y);ctx.scale(1/S,1/S);ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeStyle='#693f638f';ctx.lineWidth=3;ctx.strokeText(s,0,0);ctx.fillStyle=c;ctx.fillText(s,0,0);ctx.restore()}
 function bar(p,hp,max,w=.68,dy=.39,color='#74ffc1'){let x=p.x-w/2,y=p.y+dy;ctx.lineWidth=.097;ctx.strokeStyle='#03161e';line({x,y},{x:x+w,y},'#593b5d',.108);line({x,y},{x:x+w*Math.max(0,hp)/max,y},hp<=max*.35?'#ff8d71':color,.064)}
 function drawGrid(){
- let build=mode!=='fight'&&mode!=='lost',ends=anchor||expand?wallEnds():[],hint=game.wave===1&&game.plants.length===0&&seed!==null&&seed!==5;
+ let build=mode!=='fight'&&mode!=='lost',ends=anchor||expand?wallEnds():[],hint=!introOn()&&game.wave===1&&game.plants.length===0&&seed!==null&&seed!==5;
  for(let y=-4;y<=4;y++)for(let x=-3;x<=3;x++){
  let p={x,y},lit=ends.some(a=>eq(p,a))||eq(anchor,p),focus=build&&eq(hover,p),mark=sel&&sel.cells?.some(c=>eq(c,p)),can=free(p);
  if(!build){if(can)path(x,y,.019,'#fff8f894');continue}
@@ -543,12 +591,12 @@ function drawGrid(){
  if(mode==='ready')for(let a of batch.slice(0,5)){
  let p=entry(a);
  let px=W/2+p.x*S,py=H/2+p.y*S,mobile=window.innerWidth<=760;
- if(py<(mobile?35:54)&&(px<(mobile?73:110)||px>W-(mobile?108:145))){
+ if(py<(mobile?35:54)&&(px<(introOn()?(mobile?116:154):(mobile?73:110))||px>W-(mobile?108:145))){
    if(a.dir===0)p.y=((mobile?39:59)-H/2)/S;
    else p.y=Math.max(p.y,((mobile?40:59)-H/2)/S)
  }
  let ang=Math.atan2(-p.y,-p.x),b=Math.sin(clock*3)*.055;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);
- if(game.wave===1){ctx.setLineDash([.03,.18]);line({x:.53,y:0},{x:Math.hypot(p.x,p.y)-1.48,y:0},'#b14875c9',.038);ctx.setLineDash([])}
+ if(game.wave===1||introOn()&&suggested){ctx.setLineDash([.03,.18]);line({x:.53,y:0},{x:Math.hypot(p.x,p.y)-1.48,y:0},'#b14875c9',.038);ctx.setLineDash([])}
  glow(core,.47,'#ffe7a5aa');ctx.translate(.09+b,0);
  for(let i=0;i<2;i++){ctx.beginPath();ctx.moveTo(i*.18-.14,-.17);ctx.lineTo(i*.18+.015,0);ctx.lineTo(i*.18-.14,.17);ctx.lineWidth=.125;ctx.strokeStyle='#fff1c3';ctx.stroke();ctx.lineWidth=.075;ctx.strokeStyle=i?'#bc4169':'#ed7691';ctx.stroke()}ctx.restore()
  }
@@ -716,7 +764,7 @@ function draw(dt){
  let r=(game.plants.length?.57:.71)+Math.sin(clock*2)*.025;glow(core,1.08,'#fff0a7ed');shade(core,1.31);
  for(let j=0;j<6;j++){let a=j*PI/3+clock*.3;sparkle(Math.cos(a)*r,Math.sin(a)*r,.06+.018*Math.sin(clock*2+j),'#fff6c6')}
  if(hurtCore>0)glow(core,1.14,'#ff587ddd');img(6,{x:hurtCore>0?.067*Math.sin(clock*47):0,y:Math.sin(clock*1.9)*.023},game.plants.length?1.18:1.46);if(sel===core)path(0,0,.66,'#fff4ce',true,.027);
- for(let t of game.plants)drawTower(t);
+ for(let t of game.plants)drawTower(t);markCell();
  for(let e of enemies)drawEnemy(e);
  for(let m of missiles)drawShot(m);
  renderFX(dt);
@@ -760,7 +808,7 @@ function deal(){
 }
 function take(id){
  if(!game.pending?.includes(id))return;
- (game.wishes??=[]).push(id);delete game.pending;
+ (game.wishes??=[]).push(id);delete game.pending;if(teachState==='on'&&game.wave>=4)setIntro('skill');
  if(id==='bank')game.dew+=150;
  if(id==='heart'){if(game.hp<3)game.hp++;else game.dew+=200}
  if(id==='meteor')game.sky=15;
@@ -768,12 +816,12 @@ function take(id){
  msg('✦ 已获得「'+book[id][0]+'」'+(isBoss()?' · 首领来袭':''));$('play').focus({preventScroll:true})
 }
 function roundEnd(){
- let n=game.wave;
+ let n=game.wave,checkpointHP=checkpoint?.hp??game.hp;
  if(has('care'))for(let t of game.plants)if(t.hp<5){t.hp++;effect(t,'heal',.9)}
  game.dew+=50*stacks('bank');game.wave++;record=Math.max(game.wave,record);addScore();
  if(!(n%3))deal();
  seed=null;let tail=dust;prepare();dust=tail;checkpointNow();happy=1.7;
- if(game.pending){showCards(true);chime('wish')}else msg('第 '+n+' 波守住了'+(isBoss()?' · 下一波首领来袭':'　✦'),2300)
+ if(game.pending){showCards(true);chime('wish')}else if(introOn()){msg((game.hp<checkpointHP?'夜蛾漏过了，注意红色箭头':('第 '+n+' 波守住了'))+(n===1?' · 选伙伴补防':' · 下一波可许愿'),1850)}else msg('第 '+n+' 波守住了'+(isBoss()?' · 下一波首领来袭':'　✦'),2300)
 }
 function skyFall(dt){
  if(!has('meteor'))return;
@@ -961,6 +1009,143 @@ saveHistory();
 
 
 $('boardTitle').insertAdjacentHTML('afterbegin',icon('cup'));
+
+const teachKey='starplush-intro-1', coach=$('coach'),skipIntro=$('skipIntro');
+let teachState='',suggested=null,chargeHint=false;
+try{teachState=localStorage.getItem(teachKey)||''}catch{}
+function setIntro(v){
+ teachState=v;
+ try{localStorage.setItem(teachKey,v)}catch{}
+}
+function introSetup(){
+ if(!teachState)setIntro(game.wave===1&&record<2&&!runs.length?'on':'off');
+ if(teachState==='on'&&game.wave===1&&!game.plants.length)seed=0
+}
+function guideToggle(){
+ if(teachState==='on'){setIntro('off');msg('已关闭引导，可在「？」中开启')}
+ else{
+ setIntro(game.wave<=3?'on':'next');
+ if(game.wave===1&&!game.plants.length&&seed==null)choose(0);
+ msg(game.wave<=3?'已开启新手引导':'下次开局将显示引导')
+ }
+ ui()
+}
+skipIntro.onclick=guideToggle;
+function guideHelp(){
+ const live=teachState==='on'||teachState==='next';
+ modal('守护手册','<p><b>新手引导</b>　前三波会提示选花、种植和开战。可随时跳过，开启引导不会清空本局。</p>'+helpText(),[[live?'关闭引导':game.wave>3?'下局开启引导':'开启引导',()=>{if(live){setIntro('off');ui()}else guideToggle()}],['知道了',null,true]])
+}
+function introOn(){return teachState==='on'&&game.wave<=3&&!game.pending&&mode!=='lost'}
+// Score the paths closest to the lotus first, favoring routes without coverage.
+function guideCell(){
+ if(!game||!batch.length||!S)return null;
+ let aim=batch.map(e=>{
+ let p=entry(e),d=dist(p,core)||1,dx=p.x/d,dy=p.y/d;
+ let cover=game.plants.filter(t=>t.k!==5&&t.x*dx+t.y*dy>-.35&&Math.abs(t.x*dy-t.y*dx)<1.04).length;
+ return {dx,dy,weight:1/(1+cover*4)}
+ });
+ let pick=null,best=-Infinity;
+ for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){
+ let p={x,y},r=dist(p,core);
+ if(r>2.25||!free(p))continue;
+ let score=aim.reduce((n,a)=>n+a.weight*(2.7-Math.hypot(x-a.dx*1.16,y-a.dy*1.16)),0)-.29*r;
+ if(score>best){pick=p;best=score}
+ }
+ return pick
+}
+function markCell(){
+ if(!suggested||mode!=='ready'||!free(suggested))return;
+ let {x,y}=suggested;
+ ctx.save();ctx.translate(x,y);
+ let beat=.5+.5*Math.sin(clock*4);
+ glow(core,.8,'#fff0a89d');tile(core,'#ffedb6eb','#fffdf1',.054);
+ tile(core,'transparent','#e89f58',.03,.385);
+ ctx.globalAlpha=.85-beat*.6;tile(core,'transparent','#fff9cb',.054,.47+beat*.106);ctx.globalAlpha=1;
+ line({x:0,y:-.15},{x:0,y:.15},'#934f6c',.064);
+ line({x:-.15,y:0},{x:.15,y:0},'#934f6c',.064);
+ ctx.restore()
+}
+function coachPic(k){
+ const c=$('coachPic'),p=c.getContext('2d');c.dataset.k=k;
+ p.clearRect(0,0,130,130);
+ if(stamp[k])p.drawImage(stamp[k],0,0,130,130)
+}
+function popGuide(k,title,body,action,atCell=false){
+ coach.classList.toggle('atCell',atCell);coachPic(k);
+ coach.onclick=action;
+ $('coachTitle').textContent=title;$('coachText').textContent=body;coach.hidden=false
+}
+function guideUI(){
+ coach.hidden=true;suggested=null;
+ for(let b of [...seeds,$('play'),$('spell')])b.classList.remove('coachFocus');
+ const active=introOn();
+ skipIntro.hidden=!active;$('state').hidden=active;
+ if(!active){
+ if(teachState==='skill'&&game.charge===12&&mode==='fight'){
+ $('spell').classList.add('coachFocus');
+ if(!chargeHint){chargeHint=true;msg('能量已满，点「萤火潮汐」定住全场夜蛾',3300)}
+ }
+ return
+ }
+ const w=game.wave,d=$('detail'),ready=mode==='ready';
+ $('stepNo').textContent=w+' / 3';
+ const next=[0,1,2,3,4].find(k=>!game.count[k]&&price(k)<=game.dew)??[0,1,2,3,4].find(k=>price(k)<=game.dew);
+ const n=game.plants.filter(t=>t.k!==5).length;
+ const uncovered=w===1&&!game.plants.some(t=>t.k!==5&&t.y<=0&&Math.abs(t.x)<=1);
+ const want=next!=null&&(w===1?uncovered:n<w);
+ function instruction(head,info,tip){
+ d.innerHTML='<h2>'+head+'</h2><p>'+info+'</p><div class="tip">'+tip+'</div>'
+ }
+ if(!ready){
+ if(mode==='pause')$('play').classList.add('coachFocus');
+ if(!sel&&seed===null&&!anchor&&!expand){
+ if(mode==='pause')instruction('已暂停，随时调整阵形','可以选伙伴补防，点已种下的伙伴可升级。','布阵完毕后点「继续战斗」');
+ else if(w===1)instruction('伙伴会自动攻击','每漏过一只夜蛾，金莲就会失去一颗心。','战斗中点棋盘可以暂停布阵');
+ else if(w===2)instruction('击退夜蛾，积攒露水','露水可以用来种植、升级或给伙伴浇水。','点受伤的伙伴，就能为它浇水');
+ else instruction('守住这波，就能许愿','从三份星愿中选一份，效果会持续到本局结束。','击退 12 只夜蛾可释放萤火潮汐')
+ }
+ return
+ }
+ if(expand||anchor||sel===core)return;
+ if(seed!==null&&price(seed)<=game.dew){
+ if(seed===5)return;
+ suggested=guideCell();
+ if(!suggested)return;
+ if(w===1&&!game.plants.length){
+ popGuide(seed,'点「＋」种下'+types[seed][0],'挡住上方的夜蛾，保护金莲上的小兔。',()=>activate(suggested),true);
+ instruction(types[seed][0]+'已选中','种下这位伙伴需要 '+price(seed)+' 滴露水，开战后会自动攻击。','金莲有 3 颗心，每漏过一只夜蛾就少一颗。')
+ }else{
+ const tip=d.querySelector('.tip');
+ if(tip)tip.textContent='点发光的「＋」补防，也可以选其他空格';
+ }
+ return
+ }
+ if(seed!==null&&price(seed)>game.dew){
+ if(next!=null)seeds[next].classList.add('coachFocus');
+ else if(game.plants.length)$('play').classList.add('coachFocus');
+ return
+ }
+ if(want){
+ seeds[next].classList.add('coachFocus');
+ if(w===1)popGuide(next,n?'上方还缺一位伙伴':'先选一位能攻击的伙伴','点亮起的'+types[next][0]+'，再点棋盘上的「＋」。',()=>choose(next));
+ if(!sel){
+ if(w===1)instruction('先选一位伙伴','花朵会自动攻击，云朵墙只能阻挡夜蛾。','试试亮起的'+types[next][0]+'，再点发光格。');
+ else instruction(w===2?'看红色箭头，补上防线':'再添一位伙伴，准备许愿',w===2?'箭头标出夜蛾来向。击退夜蛾能获得露水。':'守住第 3 波后，可从三份星愿中选一份。','先点'+types[next][0]+'，再点发光的「＋」')
+ }
+ return
+ }
+ $('play').classList.add('coachFocus');
+ if(w===1&&game.plants.length){
+ if(uncovered){
+ const spare=game.plants[0];
+ popGuide(spare.k,'上方还没守住','点伙伴可卖出，再把花种到小兔上方。',()=>activate(spare.cells[0]))
+ }else popGuide(6,'点「开始第 1 波」','伙伴会自动攻击，点棋盘就能暂停。',start)
+ }else if(!sel){
+ instruction('布阵完成，开始第 '+w+' 波',w===2?'点已种下的伙伴，可以升级或浇水。':'守住这波后，选一份星愿强化全队。','准备好就点「开始第 '+w+' 波」')
+ }
+}
+
+
 recover();addScore();requestAnimationFrame(frame)
 
 
