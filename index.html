@@ -480,6 +480,58 @@ aside{border-radius:19px;border-width:1px}aside:before{border-radius:15px;inset:
 }
 
 
+
+#forge{--charge:0%;position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;background:linear-gradient(125deg,#774895,#af6299);color:#fff8ed;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:700;height:32px;min-width:108px;padding:0 12px;border-radius:20px;border:1.5px solid #fff7f4;box-shadow:0 2px 8px #72448050}
+#forge::before{content:"";position:absolute;bottom:0;left:0;height:4px;background:#ffdb74;width:var(--charge);border-radius:3px}
+#forge.fuseNow{background:linear-gradient(#fffad2,#ffdd7e);color:#914654;box-shadow:0 0 11px #ffed9f,0 2px 0 #dd936b}
+#forge.sealed{background:#755f88}
+#forge.sealed span{font-size:0}
+#forge.sealed span:before{content:"大招封印";font-size:12px}
+#message{z-index:4;white-space:normal;width:max-content;text-align:center;line-height:1.45}
+.dialog.fusionDialog{display:flex;flex-direction:column;max-height:90svh;width:min(700px,100%);padding:20px;overflow:hidden}
+.fusionDialog h2,.fusionDialog p,.confirmFusion{text-align:center}
+.fusionDialog h2{margin:0;color:#7d476f;font-size:24px}
+.tabsFusion{display:flex;gap:4px;background:#efdfea;padding:4px;border-radius:18px;margin:14px 0 6px}
+.tabsFusion button{flex:1;font-weight:700;color:#986584;background:transparent;border:0;font-size:14px;padding:8px 4px}
+.tabsFusion button.active{background:white;color:#71386c;box-shadow:0 2px 3px #81466021;border-radius:16px}
+.fusionDialog #body,#workList{min-height:0;display:flex;flex-direction:column}
+.fusionDialog #body{overflow:hidden}
+.fusionDialog .mixRows{min-height:0;grid-auto-rows:max-content}
+.fusionDialog .tabsFusion,.fusionDialog #choices,.fusionDialog #workList p{flex-shrink:0}
+.fusionDialog #choices{margin-top:12px}
+#workList p{line-height:1.5;font-size:13px;margin:5px auto 10px;color:#805b75}
+.mixRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px 3px 7px}
+.mixRows button,.chiefList>div{display:flex;align-items:center;text-align:left;gap:6px;border-radius:16px;border:1px solid #efd6e5;box-shadow:0 2px #eddce5;color:#6e566a;background:#fffcfc;font-size:12px;padding:11px 7px;line-height:1.5}
+.mixRows button:disabled{opacity:1;filter:none;cursor:default}
+.mixRows button:not(:disabled){background:linear-gradient(125deg,#fff1ca,#ffe8ec);border-color:#efa872;box-shadow:0 3px #f4c5a5}
+.mixRows button.owned,.mixRows button.equipped{background:linear-gradient(125deg,#e3fbf3,#fffdf5);border-color:#92ceb7}
+.mixRows small,.mixRows b,.chiefList b{display:block}
+.mixRows small{font-weight:600;color:#975f7e;font-size:11px;margin-bottom:3px}
+.mixRows b,.chiefList b{color:#844974;font-size:15px}
+.mixRows em{flex:none;font-style:normal;margin-left:auto;font-size:11px}
+.mixRows button:not(:disabled) em{background:#a44d75;color:white;font-weight:bold;border-radius:18px;padding:5px 8px}
+.pair{display:inline-flex;align-items:center;flex:none}
+.pair canvas,.mixRows canvas{width:44px;height:44px;filter:drop-shadow(0 2px 2px #76336033)}
+.pair canvas+canvas{margin-left:-19px;margin-top:29px}
+.confirmFusion .pair canvas{width:95px;height:95px}
+.fusionDialog .manage{margin-top:12px}
+.chiefList{display:grid;gap:7px;margin-bottom:15px}
+.chiefList canvas{width:60px;height:60px}
+.chiefList>div{font-size:13px}
+.beatMap{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;color:#774769}
+.beatMap span{padding:6px 4px;background:#fffafa;border-radius:9px}
+.beatMap .here{background:#ffdf99}
+@media(max-width:760px){
+ #forge{top:6px;font-size:11px;min-width:76px;height:26px;padding:0 7px}
+ .mixRows{grid-template-columns:1fr}
+ .dialog.fusionDialog{padding:14px 10px;max-height:94svh}
+ .tabsFusion{margin-top:7px}
+ .mixRows button{padding:9px 6px}
+ .mixRows .pair canvas{width:38px;height:38px}
+}
+@media(max-width:350px){#forge{left:47%;min-width:66px;font-size:10px;padding:0 5px}}
+
+
 </style></head>
 <body>
 <div id="app">
@@ -490,7 +542,7 @@ aside{border-radius:19px;border-width:1px}aside:before{border-radius:15px;inset:
 <div class="icons flex"><button id="help" class="icon" aria-label="玩法说明" title="玩法说明">?</button><button class="icon" id="reset" title="重新开始" aria-label="重新开始"></button></div>
 </header>
 <main>
-<section class="field"><canvas id="world" aria-label="种植区，点击格子种植，点击植物管理"></canvas><div id="state"></div><button id="awakenAll" hidden></button>
+<section class="field"><canvas id="world" aria-label="种植区，点击格子种植，点击植物管理"></canvas><button id="forge" hidden><span>星光工坊</span></button><div id="state"></div><button id="awakenAll" hidden></button>
 <button id="skipIntro" title="跳过新手引导" aria-label="跳过新手引导"><span>新手 <b id="stepNo">1 / 3</b></span><span>跳过</span></button>
 <button id="coach" aria-live="polite" hidden><canvas id="coachPic" width="130" height="130" aria-hidden="true"></canvas><span><strong id="coachTitle"></strong><span id="coachText"></span></span></button><button id="wish" title="星愿手册与伙伴成长图鉴"></button><button id="sound"></button><span id="streak"></span><div id="message" role="status"></div></section>
 <aside>
@@ -560,7 +612,7 @@ function prepare(){
  let n=game.wave,b=isBoss(),r=(game.run+n*6871)>>>0,rand=()=>((r=(Math.imul(r,1664525)+1013904223)>>>0)/4294967296);
  total=left=b?4:n;
  for(let i=0;i<total;i++){let dir=b?i:n===1?0:Math.floor(rand()*4),pct=n===1?0:(rand()*2-1)*(b?.6:.92),hp=b?(n===10?8:n):1+Math.floor(rand()*(1+Math.floor(n/5)));batch.push({dir,pct,hp,at:Math.floor(i/5)*3})}
- moving=false;countdown=3;syncSchools();resetCombat();specialWave();applyRisk();for(let t of game.plants){t.armor=t.k===5&&t.path===2?2:0;t.recharge=6;t.shots=0;t.cd=0;t.hit=0;t.wallcd=0;t.bloom=0;t.pulse=5;t.echo=0}
+ moving=false;countdown=3;syncSchools();resetCombat();specialWave();shapeWave();applyRisk();resetPulse();for(let t of game.plants){t.armor=t.k===5&&t.path===2?2:0;t.recharge=6;t.shots=0;t.cd=0;t.hit=0;t.wallcd=0;t.bloom=0;t.pulse=5;t.echo=0}
  ui()
 }
 function entry(a){let x=W/(2*S)-.24,y=H/(2*S)-.24;return [{x:x*a.pct,y:-y},{x:x,y:y*a.pct},{x:x*a.pct,y:y},{x:-x,y:y*a.pct}][a.dir]}
@@ -568,7 +620,7 @@ function start(){if(!$('veil').hidden||mode==='lost')return;
  if(mode==='fight'){mode='pause';ui();return}
  if(anchor||expand){msg('已取消尚未完成的墙段')}
  if(mode==='ready'&&game.wave===1&&!game.plants.length){msg('请先在空格种下至少一株植物');seed=0;ui();return}
- if(mode==='ready'){checkpointNow();dust=[];fx=[];slow=happy=0} mode='fight';unselect();ui()
+ if(mode==='ready'){checkpointNow();dust=[];fx=[];popTime=0;cinema=null;slow=happy=0;if(game.wave>3&&!isBoss())banner(game.risk?'奇遇 · '+trials[game.risk.kind][0]:beats[beat()][0])} mode='fight';unselect();ui()
 }
 function unselect(){moving=false;seed=sel=anchor=null;expand=false}
 function choose(i){unselect();seed=i;if(mode==='fight')mode='pause';if(game.dew<price(i))msg('还差 '+(price(i)-game.dew)+' 滴露水');ui()}
@@ -604,7 +656,7 @@ function healCore(){if(game.hp<3&&game.dew>=500){game.dew-=500;game.hp++;burst(c
 function skill(){
  if(game.charge<12)return msg('每击杀一只飞蛾积攒 1 点，攒满 12 点可释放')
  if(!['fight','pause'].includes(mode)||!enemies.some(e=>e.hp>0))return msg('飞蛾出现后可释放萤火潮汐')
- if(teachState==='skill')setIntro('off');if(warning){warning=null;banner('落月已打断')}chime('meteor');game.charge=0;ring(core,9,'#dda0ff',.6);if(has('pulse'))activePets.forEach(petFire);for(let e of enemies.slice())if(e.hp>0){e.stop=Math.max(e.stop,2);harm(e,2+stacks('boost'),'#ffcaff')}sweep();ui()}
+ if(teachState==='skill')setIntro('off');disarm();if(warning){warning=null;banner('落月已打断')}chime('meteor');game.charge=0;ring(core,9,'#dda0ff',.6);if(has('pulse'))activePets.forEach(petFire);for(let e of enemies.slice())if(e.hp>0){e.stop=Math.max(e.stop,2);harm(e,2+stacks('boost'),'#ffcaff')}sweep();ui()}
 function modal(title,body,buttons){dlg.className='dialog';$('veil').hidden=false;dlg.scrollTop=0;document.querySelector('#app').inert=true;$('dlgTitle').textContent=title;$('body').innerHTML=body;$('choices').replaceChildren();for(let [txt,action,yes] of buttons){let b=document.createElement('button');b.textContent=txt;b.className=yes?'yes':'';b.onclick=()=>{$('veil').hidden=true;action?.()};$('choices').append(b)}}
 function restart(endless=false){auto=false;report="";if(teachState==='next')setIntro('on');fx=[];slow=happy=hurtCore=0;game=fresh();game.endless=endless===true&&unlocked;seed=0;speed=1;checkpointNow();prepare();if(!introOn())msg('新花园已就绪')}
 $('reset').onclick=resetMenu;
@@ -633,8 +685,8 @@ function ui(){
  else if(t){let [name,kind,col]=types[t.k],n=t.lv-1,c=(5-t.hp)*40,info=['每 '+((1.8-n*.2)/rate()).toFixed(2)+' 秒射出'+(has('twins')?'两颗星':'一颗星'),'爆炸半径 '+(.459+n*.11474).toFixed(2)+' 格','击退力度 '+(42+n*14),'每 '+poison[n]+' 秒造成 1 点毒伤','最多牵引 '+t.lv+' 只飞蛾','已占 '+t.cells.length+' 格，最长 '+(t.lv+2)+' 格'][t.k];
  d.innerHTML='<h2 style="color:'+col+'">'+name+' · '+t.lv+' 级 <span class="life">'+Array.from({length:5},(_,i)=>'<i class="'+(i<t.hp?'lit':'')+'"></i>').join('')+'</span></h2><p>'+info+'</p><div class="manage">'+act(n===4?'满级':'升级',costAt(n),'upgrade',n===4||game.dew<costAt(n))+act('浇水',c,'heal',!c||c>game.dew)+act('卖出',resale(t),'sell',false,true)+'</div>';$('upgrade').onclick=upgrade;$('heal').onclick=()=>heal();$('sell').onclick=sell}
  else if(seed!==null){let [name,kind,col,desc]=types[seed];d.innerHTML='<h2 style="color:'+col+'">'+name+' · '+kind+'</h2><p>'+desc+'</p><div class="tip">'+(game.dew<price(seed)?'露水不足，试试其他植物':seed===5?'点空格放下墙的起点':game.wave===1&&!game.plants.length?'点击金莲上方的「＋」种下第一株花':'点击花园里的空格种植')+'</div>'}
- else d.innerHTML='<h2>'+(b?'赤翼首领来袭':ready?'守住中央的金莲':'守夜提示')+'</h2><p>'+(b?'四面各有一只首领，试试樱绒花的牵引。':run?'点击棋盘即可暂停布阵。点金莲可以给全场植物浇水。':'点击空格种植，点已有的植物升级或浇水。')+'</p><div class="tip">'+(ready?'守住第 '+(Math.ceil(game.wave/3)*3)+' 波可选星愿 · 莓红箭头提示来向':'击杀飞蛾可为萤火潮汐充能')+'</div>'
- guideUI();adventureUI();extraUI()
+ else d.innerHTML='<h2>'+(b?'赤翼首领来袭':ready?'守住中央的金莲':'守夜提示')+'</h2><p>'+(b?'首领蓄力时，释放萤火潮汐打断。':run?'点击棋盘即可暂停布阵。点金莲可以给全场植物浇水。':'点击空格种植，点已有的植物升级或浇水。')+'</p><div class="tip">'+(ready?'守住第 '+(Math.ceil(game.wave/3)*3)+' 波可选星愿 · 莓红箭头提示来向':'击杀飞蛾可为萤火潮汐充能')+'</div>'
+ guideUI();adventureUI();extraUI();waveInfo();refreshForge()
 }
 
 function burst(p,c,n=6){for(let i=0;i<n;i++){let a=Math.random()*PI*2,s=.35+Math.random()*1.7;dust.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5,age:0,c,r:.025+Math.random()*.04})}}
@@ -642,6 +694,7 @@ function ring(p,r,c,life=.32){dust.push({x:p.x,y:p.y,r,c,life,age:0,ring:true})}
 function popup(p,text,c){dust.push({x:p.x,y:p.y-.3,text,c,age:0,life:.86,vy:-.7,vx:0})}
 
 function hit(t,enemy){if(t.hit>0||t.hp<=0)return;
+ if(t.bonusGuard){t.bonusGuard=false;t.hit=.45;ring(t,.75,'#ffeb9c');return}
  if(tier(4))splash(enemy||t,1.3,2,'#ffab79');
  if(has('armor')&&t.cotton!==false){
   t.cotton=false;t.hit=.5;if(enemy)harm(enemy,1,'#ffb279');ring(t,.85,'#ffbe86');return
@@ -740,6 +793,7 @@ function shoot(t,e,k,n,c){
  missiles.push({x:t.x,y:t.y,e,n,k,dx,dy,c,path:t.path})
 }
 function tower(t,dt){
+ if(t.frozen>0){t.frozen-=dt;t.hit-=dt;return}
  if(t.echo>0&&(t.echo-=dt)<=0){
   let e=target(t);if(e){shoot(t,e,0,t.lv-1,types[0][2]);chime(0)}
   if(--t.shots>0)t.echo=.12
@@ -799,6 +853,7 @@ function getWall(t,e){
  return {u,v,lo,hi,delta,near:delta<.19+radius&&e[u]>lo-radius&&e[u]<hi+radius}
 }
 function move(e,dt){
+ movePulse(e,dt);if(e.hp<=0)return;
  e.flash-=dt;e.stop-=dt;if(e.ice>0&&(e.ice-=dt)<=0&&tier(2,5)){splash(e,1.2,3,'#8adeff');if(e.hp<=0)return}specialMove(e,dt);if(game.hp<=0)return;
  if(e.dot){e.tick-=dt;if(e.tick<=0){e.tick+=e.dot*(tier(1)?.75:1);shower(e,'bubble',4);
  if(has('bile')&&e.shield)e.shield=Math.max(0,e.shield-2);
@@ -813,23 +868,23 @@ function move(e,dt){
  if(t.wallcd<=0){t.wallcd=7;hit(t,e);if(e.hp<=0)return}
  }
  let aim=e.route?.p||goal,d=dist(e,aim),step=Math.min(d,e.speed*dt*(e.dot&&has('moss')?.75:1)*(has('chill')&&dist(e,core)<=2?.8:1));
- if(e===queen&&goal===core&&!e.route)step=Math.min(step,Math.max(0,d-.98));if(e.stop<=0&&d>.001){e.x+=(aim.x-e.x)*step/d;e.y+=(aim.y-e.y)*step/d}
+ if((e===queen||champion(e))&&goal===core&&!e.route)step=Math.min(step,Math.max(0,d-.98));if(e.stop<=0&&d>.001){e.x+=(aim.x-e.x)*step/d;e.y+=(aim.y-e.y)*step/d}
  if(e.route&&dist(e,e.route.p)<.036){e.pass.add(e.route.wall);e.route=null}
  e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=Math.exp(-10*dt);e.vy*=Math.exp(-10*dt);
  e.x=clamp(e.x,-W/S/2+.08,W/S/2-.08);e.y=clamp(e.y,-H/S/2+.08,H/S/2-.08);
  for(let t of [...game.plants])if(t.k!==5){
  let d=dist(e,t);if(d<.22+r){if(!e.inside.has(t)){hit(t,e);if(e.hp<=0)return;e.inside.add(t)}}else if(d>.3+r)e.inside.delete(t)
  }
- if(e!==queen&&dist(e,core)<.31+r){e.hp=0;left--;if(tier(4,5)&&barrier){
+ if(e!==queen&&!champion(e)&&dist(e,core)<.31+r){e.hp=0;left--;if(e.role==='fake'){uiDirty=true;return}if(tier(4,5)&&barrier){
  barrier=false;banner('不破之心 · 挡住了！');splash(core,16,3,'#ffb177');ui();return
  }lostHearts++;game.hp--;chime('leak');hurtCore=.65;burst(core,'#ff9d75',18);ring(core,1.45,'#ff796f');popup(core,'−1','#ff9292');ui()}
 }
 function step(dt){
  elapsed+=dt;while(batch.length&&batch[0].at<=elapsed)spawn(batch.shift());
- areaEffects(dt);stepSchools(dt);skyFall(dt);for(let t of game.plants)tower(t,dt);
+ areaEffects(dt);stepPulse(dt);stepSchools(dt);skyFall(dt);for(let t of game.plants)tower(t,dt);
  missiles=missiles.filter(m=>projectile(m,dt));
  for(let e of enemies){if(e.hp>0)move(e,dt);if(!game.hp)break}
- sweep()
+ sweep();if(uiDirty){uiDirty=false;ui()}
 }
 
 
@@ -859,7 +914,7 @@ function drawGrid(){
  if(mode==='ready')for(let a of batch.slice(0,5)){
  let p=entry(a);
  let px=W/2+p.x*S,py=H/2+p.y*S,mobile=window.innerWidth<=760;
- if(py<(mobile?35:54)&&(px<(introOn()?(mobile?116:154):(mobile?73:110))||px>W-(mobile?108:145))){
+ if(py<(mobile?35:54)&&((game.wave>3&&Math.abs(px-W/2)<(mobile?55:75))||px<(introOn()?(mobile?116:154):(mobile?73:110))||px>W-(mobile?108:145))){
    if(a.dir===0)p.y=((mobile?39:59)-H/2)/S;
    else p.y=Math.max(p.y,((mobile?40:59)-H/2)/S)
  }
@@ -968,13 +1023,20 @@ function shower(p,kind,n){
 }
 function scoreKill(e,reward){
  combo=elapsed-lastKill<2.65?combo+1:1;lastKill=elapsed;happy=.64;
- if([3,5,10].includes(combo)){banner(({3:'三连击！',5:'五连击！',10:'十连击！'})[combo]);chime('combo')}
+ if(combo>=3){spree=combo;popTime=1.24}
+ if(!(combo%10)){
+  chargePulse(8);shake=Math.max(shake,.14);slow=Math.max(slow,.105);ring(e,1.5,'#ffdc69',.4);
+  shower(e,'gold',7);chime('impact');
+  if(combo>=20&&!cinema)banner(combo+' 连击！')
+ }
+ if([3,5,10].includes(combo)&&!cinema&&!castLeft){banner(({3:'三连击！',5:'五连击！',10:'十连击！'})[combo]);chime('combo')}
  if(e.boss){slow=.46;chime('boss');ring(e,1.7,'#ffda85',.74);shower(e,'gold',18);if(!left)banner('✦ 首领击破 ✦')}
  else chime('kill');
  if(e.dot&&has('spores')){
  ring(e,1.5,'#a3ed7e',.62);
  for(let v of enemies)if(v.hp>0&&dist(e,v)<=1.5&&(!v.dot||v.dot>e.dot)){v.dot=e.dot;v.tick=v.dot;shower(v,'bubble',4)}
  }
+ if(combo>5&&combo%3!==0&&!e.boss&&!e.bounty)return;
  let hud=$('waterDrop').getBoundingClientRect(),field=cv.getBoundingClientRect();
  if(hud.width===0)hud=$('water').getBoundingClientRect();
  for(let i=0;i<(e.boss?8:2);i++){
@@ -1018,12 +1080,12 @@ function drawEnemy(e){
  if(e.dot){glow(e,s*.75,'#8dff79c0');for(let j=0;j<3;j++){
  let u=(clock*.8+j*.3)%1;oval(e.x+.34*Math.cos(j*3.4),e.y-u*.54,.06,.06,'#c2ff6ebf',0,'#f4ffe0',.016)}}
  ctx.save();ctx.translate(e.x,e.y+Math.sin(clock*6+e.phase)*.038);ctx.rotate(.1*Math.sin(e.phase+clock*4));if(e.flash>0)ctx.globalAlpha=.65;
- img(e.boss?8:7,core,s,.92+.13*Math.sin(clock*19+e.phase));ctx.restore();
+ customSprite(e,s);ctx.restore();
  foeMark(e,s);if(e.stop>.55)path(e.x,e.y,s*.38,'#e1c1ff',true,.025);
  if(e.toxin>1)textAt(e.x+.26,e.y+.31,'×'+e.toxin,'#cdff77',.205);if(e.max>1)bar(e,e.hp,e.max,s*.66,-s*.42,e.dot?'#b1ec60':'#ff878c');if(e.boss)textAt(e.x,e.y-s*.57,e.hp,'#fff2df',.245)
 }
 function draw(dt){
- let C=ctx;C.clearRect(0,0,W,H);C.save();C.translate(W/2,H/2);C.scale(S,S);C.lineCap='round';C.lineJoin='round';C.imageSmoothingQuality='high';
+ let C=ctx;C.clearRect(0,0,W,H);C.save();shake=Math.max(0,shake-dt);let j=quietMotion.matches?0:shake*Math.min(14,S*.35);C.translate(W/2+Math.sin(clock*129)*j,H/2+Math.cos(clock*103)*j*.69);C.scale(S,S);C.lineCap='round';C.lineJoin='round';C.imageSmoothingQuality='high';
  for(let i=1;i<=15;i++){let x=Math.cos(i*4841)*W/S*.48+.15*Math.sin(clock*.63+i),y=Math.sin(i*98)*H/S*.48+.2*Math.cos(clock*.73+i);let a=Math.sin(clock*1.35+i*.58)*.34+.5;C.globalAlpha=a*.63;glow({x,y},.12,'#ffdf9dcc');sparkle(x,y,.054,'#fffffc')}C.globalAlpha=1;
  for(let i=0;i<8;i++){
  let k=i*117.2,px=Math.sin(k)*W/S*.49+.19*Math.sin(clock*.45+i),py=Math.cos(k*1.71)*H/S*.49+.33*Math.cos(clock*.51+i);
@@ -1037,7 +1099,8 @@ function draw(dt){
  for(let t of game.plants)drawTower(t);markCell();
  for(let e of enemies)drawEnemy(e);
  for(let m of missiles)drawShot(m);
- fieldFX(dt);schoolFX(dt);renderFX(dt);
+ fieldFX(dt);schoolFX(dt);renderFX(dt);pulsePaint(dt);
+ if(dust.length>650)dust.splice(0,dust.length-650);
 for(let f of dust){f.age+=dt;let u=f.age/f.life;C.globalAlpha=Math.max(0,1-u);if(f.ring){path(f.x,f.y,f.r*Math.sqrt(u),f.c+'40');path(f.x,f.y,f.r*Math.sqrt(u),f.c,true,.055)}
  else{f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.text)textAt(f.x,f.y,f.text,f.c,.32);else path(f.x,f.y,f.r,f.c)}}
  dust=dust.filter(f=>f.age<f.life);C.restore()
@@ -1045,7 +1108,7 @@ for(let f of dust){f.age+=dt;let u=f.age/f.life;C.globalAlpha=Math.max(0,1-u);if
 let previous=performance.now();
 function frame(now){let dt=Math.min(.08,(now-previous)/1000);previous=now;clock+=dt;happy-=dt;slow-=dt;hurtCore-=dt;if(mode==='ready')for(let t of game.plants)t.bloom=Math.max(0,t.bloom-dt);
  if(mode==='fight'&&$('veil').hidden&&!board.open){let remain=dt*speed*(slow>0?.23:1);while(remain>0&&mode==='fight'){let h=Math.min(remain,1/60);step(h);remain-=h}}
- tickAuto(dt);showStatus();draw(dt);requestAnimationFrame(frame)}
+ tickAuto(dt);showStatus();meterPulse();bossHUD();draw(dt);requestAnimationFrame(frame)}
 
 // 星愿只影响当前花园。存档保留抽取结果、已选星愿与流星倒计时。
 const book={
@@ -1118,7 +1181,8 @@ function acceptWish(id){
  if(id==='meteor')game.sky=15;
  let count=levelsNow[i],s=schools[i];
  if(count>old&&(count===3||count===5)){
-  const name=s.name+' · '+(count===3?s.tier:s.master);
+  if(count===3&&levelsNow.filter(n=>n>=3).length===1)game.energy=75;
+  const name=(count===3?'解锁大招 · ':'强化大招 · ')+ult[i][0];
   banner(name);return name
  }
  return ''
@@ -1157,7 +1221,7 @@ function deal(){
 }
 function schoolTip(id){
  const i=schoolFor(id),s=schools[i],n=levelsNow[i]+Number(!has(id)),goal=n<=3?3:5;
- return '<div class="pathTip" style="--tone:'+s.color+'"><b>'+s.name+' · '+(has(id)?'可叠加':n===3||n===5?'激活 '+(n===3?s.tier:s.master):n>=6?'已集齐':n+' / '+goal)+'</b><span>'+(n<=3?s.bonus:s.extra)+'</span></div>'
+ return '<div class="pathTip" style="--tone:'+s.color+'"><b>'+s.name+' · '+(has(id)?'可叠加':n===3||n===5?'激活 '+(n===3?s.tier:s.master):n>=6?'已集齐':n+' / '+goal)+'</b><span>'+(n<=3?s.bonus:s.extra)+(!has(id)&&(n===3||n===5)?'<br>✦ '+(n===3?'解锁':'强化')+'大招「'+ult[i][0]+'」':'')+nextMix(id)+'</span></div>'
 }
 function schoolShelf(){
  return '<div class="shelfIntro">同流派集齐 3 / 5 种星愿，分两次解锁组合。<br>本机已点亮 '+gemsSeen.filter(n=>n>=3).length+' / 6 个流派，重开后保留点亮记录。</div><div class="pathsGrid">'+schools.map((s,i)=>{
@@ -1262,7 +1326,7 @@ function take(id){
  let win=acceptWish(id);resetCombat();countdown=3;
  checkpointNow();$('veil').hidden=true;ui();happy=1.6;chime('wish');shower(core,'gold',15);ring(core,2,'#ffdb75',.85);
  msg(win?'组合激活 · '+win:'✦ 已获得「'+book[id][0]+'」'+(isBoss()?' · 首领来袭':''),2600);
- if(game.encounter)openEncounter();else $('play').focus({preventScroll:true})
+ if(game.encounter)openEncounter();else {if(possible()){countdown=6;msg('可融合新技能 · 点上方「可融合」选择',3400)} $('play').focus({preventScroll:true})}
 }
 function roundEnd(){
  let n=game.wave,checkpointHP=checkpoint?.hp??game.hp;
@@ -1272,11 +1336,18 @@ function roundEnd(){
  if(has('interest'))game.dew+=Math.min(160,Math.floor(game.dew/10));
  game.dew+=50*stacks('bank')+(tier(5,5)?100:0);
  settleRisk();
+ if(treasure)report='宝藏夜蛾 · 额外收获 '+treasure+' 滴露水';
  game.wave++;record=Math.max(game.wave,record);addScore();
+ if(n%10===9)game.charge=12;
  if(n===60){unlocked=true;keepSlot(endSlot,true);if(!game.endless)game.victory=true;game.endless=true}
  if(!(n%3))deal();if(!(n%5))eventDraw();
  seed=null;let tail=dust;prepare();dust=tail;checkpointNow();happy=1.7;
- if(game.victory){victory();chime('wish')}else if(game.pending){showCards(true);chime('wish')}else if(game.encounter){openEncounter();chime('wish')}else if(report)msg(report,3400);else if(introOn()){msg((game.hp<checkpointHP?'夜蛾漏过了，注意红色箭头':('第 '+n+' 波守住了'))+(n===1?' · 选伙伴补防':' · 下一波可许愿'),1850)}else msg('第 '+n+' 波守住了'+(isBoss()?' · 下一波首领来袭':'　✦'),2300)
+ if(game.victory){victory();chime('wish')}else if(game.pending){showCards(true);chime('wish')}else if(game.encounter){openEncounter();chime('wish');
+ if(n%10===0){
+  let overlay=$('veil');overlay.inert=true;
+  overlay.animate([{opacity:0},{opacity:1}],{duration:210,delay:590,fill:'backwards'}).finished.then(()=>{overlay.inert=false})
+ }
+ }else if(report)msg(report,3400);else if(introOn()){msg((game.hp<checkpointHP?'夜蛾漏过了，注意红色箭头':('第 '+n+' 波守住了'))+(n===1?' · 选伙伴补防':' · 下一波可许愿'),1850)}else msg('第 '+n+' 波守住了'+(isBoss()?' · 下一波首领来袭':'　✦'),2300)
 }
 function skyFall(dt){
  if(!has('meteor'))return;
@@ -1314,9 +1385,9 @@ function journal(){
  if(game.pending)return showCards();
  let ids=[...new Set(game.wishes||[])],next=Math.ceil(game.wave/3)*3;
  let rows=types.map(([name],k)=>'<div class="species"><b>'+name+'</b>'+growth.map((g,n)=>'<canvas data-role="'+k+'" data-level="'+(n+1)+'" width="164" height="164"></canvas>').join('')+'</div>').join('');
- modal('星愿手册','<div class="sub">守住第 '+next+' 波后可以选择星愿</div>'+schoolShelf()+'<h3>本局星愿</h3>'+(ids.length?'<div class="collection">'+cardsHTML(ids,false)+'</div>':'<div class="blank">每守住 3 波，从 3 份星愿中选 1 份。<br>重新开局时星愿会清空。</div>')+
+ modal('星愿手册','<div class="sub">守住第 '+next+' 波后可以选择星愿</div><button id="openFuse" class="seeRank">✦ 星光工坊 · 大招与融合 '+chosen().length+'/2</button>'+schoolShelf()+'<h3>本局星愿</h3>'+(ids.length?'<div class="collection">'+cardsHTML(ids,false)+'</div>':'<div class="blank">每守住 3 波，从 3 份星愿中选 1 份。<br>重新开局时星愿会清空。</div>')+
  '<h3>伙伴成长图鉴</h3><div class="species head"><b>等级</b>'+growth.map((g,n)=>'<span>'+(n+1)+' · '+g+'</span>').join('')+'</div>'+rows,[['返回花园',null,true]]);
- dlg.classList.add('journal');paintCards();paintAlbum()
+ dlg.classList.add('journal');paintCards();paintAlbum();$('openFuse').onclick=fusionBook
 }
 function paintAlbum(){
  let main=ctx;
@@ -1365,7 +1436,8 @@ function validScore(v){
  if(!v||!Number.isInteger(v.w)||!Number.isInteger(v.k)||v.w<0||v.w>10000||v.k<1)return false;
  const max=n=>{let i=Math.floor(n/10);return n*(n+1)/2-5*i*(i+1)+4*i};
  const extra=Math.floor(v.w/5),mirror=extra+5*extra*(extra+1)/2;
- return v.k<=max(v.w+1)+mirror+Math.max(0,max(v.w+1)+mirror-max(30))&&v.k>=max(v.w)-2-Math.floor(v.w/3)-extra-Math.max(0,v.w-14)
+ const parade=Math.floor((v.w+7)/10)*24;
+ return v.k<=max(v.w+1)+mirror+parade+Math.max(0,max(v.w+1)+mirror-max(30))&&v.k>=max(v.w)-2-Math.floor(v.w/3)-extra-Math.max(0,v.w-14)-3*Math.floor(v.w/10)
 }
 let historyBox={},remoteRows=[],tabOnline=true,rankBusy=false,rankNote='',loadedBoard=false,rankPersistent=true;
 try{historyBox=JSON.parse(localStorage.getItem(boardKey))||{}}catch{}
@@ -1489,7 +1561,7 @@ function guideToggle(){
 skipIntro.onclick=guideToggle;
 function guideHelp(){
  const live=teachState==='on'||teachState==='next';
- modal('守护手册','<p><b>新手引导</b>　前三波会提示选花、种植和开战。可随时跳过，开启引导不会清空本局。</p><p><b>流派和奇遇</b>　每 3 波选一张星愿，集齐同流派 3 / 5 种解锁组合。每 5 波有奇遇，挑战中金莲不掉心可额外获得指定星愿。</p><p><b>调位和自动开战</b>　点伙伴可免费调位，每波一次。自动开启后普通波倒数 3 秒开战，选中伙伴可暂停倒数。首领和挑战需要手动开战。点倍速切换 1 / 2 / 3 倍。</p>'+helpText(),[[live?'关闭引导':game.wave>3?'下局开启引导':'开启引导',()=>{if(live){setIntro('off');ui()}else guideToggle()}],['知道了',null,true]]);saveTools()
+ modal('守护手册','<p><b>新手引导</b>　前三波会提示选花、种植和开战。可随时跳过，开启引导不会清空本局。</p><p><b>流派和奇遇</b>　每 3 波选一张星愿，集齐同流派 3 / 5 种解锁组合。每 5 波有奇遇，挑战中金莲不掉心可额外获得指定星愿。</p><p><b>调位和自动开战</b>　点伙伴可免费调位，每波一次。自动开启后普通波倒数 3 秒开战，选中伙伴可暂停倒数。首领和挑战需要手动开战。点倍速切换 1 / 2 / 3 倍。</p><p><b>星光工坊</b>　同流派 3 种星愿解锁自动大招，5 种强化。两派各 2 种可融合。点棋盘上方的工坊换大招，或选定本局的两组融合。</p><p><b>十波冒险</b>　每轮第 4 波引爆绒球，第 7 波击破宝藏，第 9 波后潮汐充满。首领蓄力时用潮汐打断。点敌情查看下一轮安排。</p>'+helpText(),[[live?'关闭引导':game.wave>3?'下局开启引导':'开启引导',()=>{if(live){setIntro('off');ui()}else guideToggle()}],['知道了',null,true]]);saveTools()
 }
 function introOn(){return teachState==='on'&&game.wave<=3&&!game.pending&&mode!=='lost'}
 // Score the paths closest to the lotus first, favoring routes without coverage.
@@ -1695,6 +1767,14 @@ function parseGarden(src){
  g.wishes=src.wishes||[];check(Array.isArray(g.wishes)&&g.wishes.every(known)&&g.wishes.length<=Math.floor((g.wave-1)/3)+Math.floor((g.wave-1)/5));
  if(src.pending){check(Array.isArray(src.pending)&&src.pending.length===3&&new Set(src.pending).size===3&&src.pending.every(known));g.pending=src.pending}
  if(src.moved===true)g.moved=true;
+ const totalIn=i=>schools[i].ids.filter(id=>g.wishes.includes(id)).length;
+ if(src.main!=null){g.main=int(src.main,0,5);check(totalIn(g.main)>=3)}
+ if(src.fusions!=null){
+  check(Array.isArray(src.fusions)&&src.fusions.length<=2&&new Set(src.fusions).size===src.fusions.length);
+  check(src.fusions.every(k=>typeof k==='string'&&Object.hasOwn(mixes,k)&&[...k].every(i=>totalIn(i)>=2)));
+  g.fusions=src.fusions.slice()
+ }
+ if(Number.isFinite(src.energy))g.energy=clamp(src.energy,0,100);
  if(src.streak!=null)g.streak=int(src.streak,0,Math.floor((g.wave-1)/5));
  if(src.focus!=null)g.focus=int(src.focus,0,5);
  if(src.prevEvent!=null)g.prevEvent=int(src.prevEvent,0,3);
@@ -1749,12 +1829,12 @@ function specialWave(){
  }
 }
 function spawn(a){
- let b=isBoss()&&!a.escort;
+ let b=isBoss()&&!a.escort&&!a.role;
  let e={...entry(a),hp:a.hp,boss:b,max:a.hp,phase:Math.random()*6,flash:0,speed:((b?1.2:.75)+Math.max(0,game.wave-20)*.01)/.95,inside:new Set(),stop:0,vx:0,vy:0,route:null,pass:new Set(),kind:a.kind,elite:a.elite,shield:(a.kind==='guard'?2:0)+(a.elite?2:0),med:2,heals:3};
  if(a.kind==='dash')e.speed*=1.55;
  if(a.elite)e.speed*=1.15;
  if(a.escort)e.speed*=.76;
- enemies.push(e);
+ enemies.push(e);enterBeat(a,e);
  if(a.kind==='queen'){queen=e;startStage(1)}
  if(a.kind!=='small'){
   if(game.risk?.kind===1)e.speed*=1.5;
@@ -1789,7 +1869,7 @@ function specialMove(e,dt){
   for(let v of enemies)if(v!==e&&v.hp>0&&v.hp<v.max&&dist(v,e)<=1.85){v.hp++;effect(v,'heal',.65)}
   ring(e,1.85,'#78e3ae',.45)
  }
- if(e!==queen)return;
+ if(champion(e)){nearChief(e,dt);return}if(e!==queen)return;
  e.ward-=dt;
  if(e.tether&&(e.rest-=dt)<=0){e.tether=null;e.ward=2.6}
  if(stage===3&&!warning&&(e.cast-=dt)<=0&&game.plants.length){
@@ -1813,33 +1893,43 @@ function areaEffects(dt){
 }
 function harm(e,val,c){
  if(e.hp<=0)return;
+ if(e===leader&&leader.rage)val*=2;
+ if(e===twin){e.flash=.15;burst(e,c,3);return harm(leader,val,c)}
  if(e.shield){let take=Math.min(e.shield,val);e.shield-=take;val-=take;if(!e.shield)ring(e,.87,'#9ceaff')}
  if(e===queen&&val>0){
   const hits=Math.floor((e.max-Math.max(0,e.hp-val))/7)-Math.floor((e.max-e.hp)/7);
   if(hits&&game.charge<12){game.charge=Math.min(12,game.charge+hits);ui()}
  }
  e.hp-=val;e.flash=.15;burst(e,c,4);
+ if(e===leader&&twin){twin.shield=e.shield;if(e.hp>0)twin.hp=e.hp}
+ if(e===leader&&val>0){game.charge=Math.min(12,game.charge+Math.floor((e.max-Math.max(e.hp,0))/6)-Math.floor((e.max-Math.min(e.max,e.hp+val))/6));uiDirty=true}
+ if(val>0)chargePulse(.8);
  if(e.hp>0)return;
  if(e===queen&&stage<3){e.change=stage+1;return}
  if(e===queen){warning=null;queen=null}
+ if(e===leader)bossFell(e);
  left--;
  if(e.kind==='split')splitMoth(e);
  let reward=e.kind==='small'?0:Math.round((e.boss?200:50)*(100+15*stacks('dew'))/100);
- game.kills++;game.charge=Math.min(12,game.charge+1);
+ if(e.bounty){reward+=125;treasure+=125;game.charge=Math.min(12,game.charge+2);shower(e,'gold',10);ring(e,1.48,'#ffde65')}
+ if(e.kind==='puff')reward=25;
+ if(e===leader)reward+=300;
+ game.kills++;chargePulse(2);game.charge=Math.min(12,game.charge+1);
  if(reward&&has('mint')&&mintKills++<5)reward+=15;
  if(reward){scoreKill(e,reward);game.dew+=reward;popup(e,'+'+reward,'#a3edff')}
  else{chime('kill');shower(e,'gold',3)}
  burst(e,c,10);
+ if(e.kind==='puff'){ring(e,1.04,'#ffcd91');for(let other of enemies.slice())if(other.kind==='puff'&&other.hp>0&&dist(other,e)<1.04)harm(other,1,'#ffb281')}
  if(has('rot')&&e.dot)splash(e,1,2,'#a7ee69',e);
  if(e.blast&&!e.popped){
   e.popped=true;ring(e,1.25,'#bdf76a');shower(e,'bubble',8);
   for(let v of enemies.slice())if(v.hp>0&&dist(v,e)<1.25+body(v))harm(v,3,'#a1ef72')
  }
- ui()
+ uiDirty=true
 }
 function enemyBook(){
  let cards=Object.entries(foes).map(([id,[name,w,desc,color]])=>'<article class="foe"><canvas data-foe="'+id+'" width="136" height="136"></canvas><div><b>'+name+'</b><small>第 '+w+' 波起</small><p>'+desc+'</p></div></article>').join('');
- modal('夜蛾图鉴','<div class="foes">'+cards+'</div><p>第 10 至 50 波每十波迎战四只赤翼首领。蛾后会挣脱牵引，每阶段每打掉 7 点生命可充能 1 点。萤火潮汐能打断落月。</p>',[['返回花园',null,true]]);dlg.classList.add('enemyBook');paintFoes()
+ modal('夜蛾图鉴',extraBestiary()+'<h3>特殊夜蛾</h3><div class="foes">'+cards+'</div><p>普通首领战持续 24 秒后进入决胜时刻，首领免控，受到双倍伤害，每 5 秒扣一颗心。第 60 波迎战三阶段蛾后。蛾后会挣脱牵引，每阶段每打掉 7 点生命可充能 1 点。萤火潮汐能打断落月。</p>',[['返回花园',null,true]]);dlg.classList.add('enemyBook');paintFoes();paintChiefs()
 }
 
 
@@ -2080,6 +2170,459 @@ function extraUI(){
   let w=game.wave,a=Math.ceil(w/3)*3,b=Math.ceil(w/5)*5;
   d.querySelector('.tip').textContent='第 '+Math.min(a,b)+' 波 · '+(a===b?'星愿和奇遇':a<b?'三选一星愿':'随机奇遇')+'　'+(game.moved?'调位已用':'每波可免费调位一次')
  }
+}
+
+
+
+const beats=[
+ ['首领决战','首领蓄力时释放潮汐可以打断。'],
+ ['星光小径','夜蛾分批靠近，趁机调整阵形。'],
+ ['疾风突袭','快蛾从两侧切入，牵引与冰冻能拦下它们。'],
+ ['花间巡游','夜蛾分队靠近，留意下一波的绒球游行。'],
+ ['绒球大游行','小绒球成群冲来，击破一只就会引爆附近同伴。'],
+ ['林间岔路','防住守卫，守住后可选奇遇奖励。'],
+ ['破阵先锋','前锋身披护盾，试试连射和毒伤。'],
+ ['宝藏夜蛾','金色夜蛾带着额外的露水，击破还能为潮汐充能。'],
+ ['四面围攻','四路同时进攻，等它们聚拢再释放潮汐。'],
+ ['决战前夕','守住这一波，萤火潮汐充满，迎接首领。']
+];
+const chiefs=[
+ ['贪吃毛球','会吞噬身边的小蛾回血。优先清掉跟班。','#ffac60','吞噬'],
+ ['冰霜夜蛾','冻住两位伙伴 3 秒。用潮汐打断或解冻。','#70deff','冰封'],
+ ['双生幻蝶','双蝶共用生命，分两路接近。合击会给双蝶加盾。','#ff96ca','同心盾'],
+ ['暗影魔术师','浅色分身不伤金莲。盯紧皇冠真身，潮汐能驱散分身。','#c4a0ff','幻影换位'],
+ ['星尘吞噬者','封印大招和融合 4 秒。用潮汐打断或解封。','#ac93ff','封印']
+];
+const chiefId=()=>!isBoss()||finale()?-1:(game.wave/10-1)%5;
+const beat=()=>game.wave%10;
+let leader=null,twin=null,illusion=[],sealed=0,castLeft=0,castGap=0,treasure=0,tempo=[];
+function shapeWave(){
+ leader=twin=null;illusion=[];sealed=castLeft=castGap=treasure=0;
+ if(finale())return;
+ let w=game.wave,k=beat(),i=chiefId();
+ if(i>=0){
+  const hp=Math.round((w===10?19:w*2.7)*(w>60?1.2:1));
+  batch=[0,1,2,3].map((j)=>({
+   dir:i===0?0:[0,2,1,3][j],pct:i===0?[0,-.19,.19,.03][j]:[0,0,-.18,.2][j],
+   role:j===0?'lead':i===2&&j===1?'twin':i===3?'fake':'minion',
+   hp:!j||i===2&&j===1?hp:i===3?Math.max(3,Math.ceil(w*.23)):Math.ceil(w*.3),
+   at:i===0&&j===3?.55:0
+  }));
+  total=left=4;return
+ }
+ if(w<=3)return;
+ const group=[0,5,6,5,10,5,5,6,8,6][k],gap=[0,2.35,2,2.35,1.6,2.3,2.6,2.1,2.35,2.1][k];
+ if(k===4){
+  const extra=Math.min(24,Math.ceil(w*.6)+3);
+  for(let j=0;j<extra;j++)batch.push({...batch[j%w]});
+  total=left=batch.length;waveTypes=[]
+ }
+ batch.forEach((a,j)=>{
+  let g=Math.floor(j/group);
+  a.at=g*gap+(j%group)*(k===8?.035:k===4?.052:.094);
+  if(k===1){a.hp=Math.max(1,Math.ceil(a.hp*.76));a.elite=false}
+  if(k===2&&j%3===0){a.kind='dash';a.dir=(g+j%2*2)%4;a.hp=Math.ceil(a.hp*.72)}
+  if(k===4){
+   a.kind='puff';a.elite=false;a.hp=1;
+   a.dir=(g+Math.floor(j%group/5)*2)%4;a.pct=((j%5)-2)*.095
+  }
+  if(k===5&&w>5&&j%7===0)a.kind='guard';
+  if(k===6&&j%5===0)a.kind='guard';
+  if(k===7&&j%7===0){a.kind='chest';a.elite=false;a.hp=Math.max(2,Math.ceil(a.hp*.8))}
+  if(k===8){a.dir=j%4;a.pct*=.58}
+  if(k===9)a.hp=Math.max(1,Math.ceil(a.hp*.85))
+ });
+ waveTypes=[...new Set(batch.flatMap(a=>[a.kind,a.elite?'elite':null]).filter(id=>foes[id]))];
+}
+function enterBeat(a,e){
+ if(e.kind==='puff')e.speed*=.79;
+ if(e.kind==='chest'){e.speed*=.72;e.bounty=true}
+ if(!a.role)return;
+ e.role=a.role;
+ if(a.role==='minion'){e.speed*=.77;return}
+ if(a.role==='fake'){e.speed*=.68;illusion.push(e);return}
+ if(a.role==='lead'){
+  leader=e;castGap=1.08;banner(chiefs[chiefId()][0]);chime('arrive')
+ }else twin=e;
+ e.speed=(.58+Math.min(.52,game.wave*.006))/.95;e.boss=true;e.rest=2.9;e.ward=0;e.threat=5;
+ if(a.role==='twin'&&leader){e.hp=leader.hp;e.max=leader.max}
+}
+function champion(e){return !!e&&(e===leader||e===twin)}
+function disarm(){
+ if(castLeft>0){castLeft=0;castGap=4.4;banner('打断成功！');ring(leader,1.7,'#fff3b2',.52)}
+ sealed=0;for(let t of game.plants)t.frozen=0;
+ if(chiefId()===3)for(let e of illusion)if(e.hp>0)harm(e,e.hp+e.shield,'#ffbcea')
+}
+function castChief(){
+ let i=chiefId(),e=leader,c=chiefs[i][2];
+ ring(e,2.1,c,.54);chime('roar');
+ if(i===0){
+  const v=nearest(e,2.35,e);
+  if(v){v.hp=0;left--;ray(v,e,c);e.hp=Math.min(e.max,e.hp+5);popup(e,'吞噬 +5',c)}
+  else popup(e,'吞噬落空','#fff8e3')
+ }else if(i===1){
+  game.plants.filter(t=>t.k!==5).sort((a,b)=>dist(a,e)-dist(b,e)).slice(0,2).forEach(t=>{t.frozen=3;ray(e,t,c);ring(t,.64,c)})
+ }else if(i===2){
+  e.shield+=6;if(twin)twin.shield=e.shield;popup(e,'同心盾 +6',c)
+ }else if(i===3){
+  let v=illusion.find(v=>v.hp>0);
+  if(v){let {x,y}=v;v.x=e.x;v.y=e.y;e.x=x;e.y=y;e.route=v.route=null;ray(v,e,c);illusion.push(illusion.shift())}
+  else popup(e,'幻影消散',c)
+ }else{sealed=4;banner('星尘封印 · 潮汐可解');ring(core,4.5,c,.58)}
+}
+function tickChief(dt){
+ sealed=Math.max(0,sealed-dt);
+ if(!leader||leader.hp<=0)return;
+ if(elapsed>24&&!leader.rage){
+  leader.rage=true;banner('决胜时刻 · 双倍伤害');chime('signal');
+  for(let v of [leader,twin])if(v){v.tether=null;v.route=null;v.ward=99;v.threat=5}
+ }
+ if(castLeft>0){
+  if((castLeft-=dt)<=0){castLeft=0;castChief();castGap=4.8}
+ }else if((castGap-=dt)<=0){
+  castLeft=2.55;
+  if(speed>1)slow=Math.max(slow,speed===3?.92:.52);
+  chime('signal')
+ }
+}
+function nearChief(e,dt){
+ if(leader.rage){
+  e.stop=0;e.vx=e.vy=0;
+  if(e===leader&&(e.threat-=dt)<=0){lostHearts++;game.hp--;e.threat=5;hurtCore=.65;chime('leak');popup(core,'−1','#ff8aa8');ui()}
+  return
+ }
+ e.ward-=dt;
+ if(e.tether&&(e.rest-=dt)<=0){e.tether=null;e.ward=2.4}
+ if(e.stop<=0&&dist(e,core)<=1.1&&(e.threat-=dt)<=0){
+  lostHearts++;game.hp--;e.threat=5;hurtCore=.65;chime('leak');popup(core,'−1','#ff8aa8');ui()
+ }
+}
+function bossFell(e){
+ castLeft=sealed=0;for(let t of game.plants)t.frozen=0;
+ if(twin&&twin!==e&&twin.hp>0){twin.hp=0;left--;game.kills++;ring(twin,1.5,'#ffbde6')}
+ for(let v of illusion)if(v.hp>0)harm(v,v.hp+v.shield,'#c7acff');
+ slow=.5;shake=.26;ring(e,3,'#ffdb80',.68);shower(e,'gold',18)
+}
+function waveInfo(){
+ let k=beat(),i=chiefId();
+ if(game.wave<=3||finale())return;
+ const d=$('detail'),open=!sel&&seed===null,ready=mode==='ready';
+ if(!ready&&i>=0)$('forecast').innerHTML='<canvas id="mothface" width="100" height="100"></canvas>'+chiefs[i][0]+' · 剩余 '+left,forecastPic();
+ if(ready){
+  $('forecast').innerHTML='<canvas id="mothface" width="100" height="100"></canvas>'+(i>=0?chiefs[i][0]:game.risk?'奇遇挑战':beats[k][0])+' · '+total+' 只';forecastPic()
+ }
+ if(!open||game.risk)return;
+ if(i>=0){
+  if(ready)d.innerHTML='<h2>首领 · '+chiefs[i][0]+'</h2><p>'+chiefs[i][1]+'</p><div class="tip">蓄力时点萤火潮汐打断 · 键盘 Q</div>';
+  else if(leader?.hp>0){d.innerHTML='<div class="phaseHead">'+chiefs[i][0]+' <b id="bossNum"></b></div><div class="phaseTrack"><i id="bossMeter"></i></div><p id="bossHint"></p>';bossHUD()}
+  else if(leader)d.innerHTML='<h2>首领已击破</h2><p>清理剩余夜蛾即可获得奇遇。</p>'
+ }else if(ready||k===7){
+  let h=d.querySelector('h2'),p=d.querySelector('p');
+  if(h&&p){h.textContent=beats[k][0]+(k===7?' · 已获 '+treasure+' 滴':'');p.textContent=beats[k][1]}
+  if(ready&&k===9&&d.querySelector('.tip'))d.querySelector('.tip').textContent='下一波首领 · '+(game.wave===59?'赤月蛾后':chiefs[((game.wave+1)/10-1)%5][0])
+ }
+}
+function bossHUD(){
+ if(!leader||leader.hp<=0||!$('bossNum'))return;
+ const i=chiefId();
+ $('bossNum').textContent=leader.hp+' / '+leader.max+(leader.shield?'　盾 '+leader.shield:'');
+ $('bossMeter').style.width=100*leader.hp/leader.max+'%';
+ if(leader.rage){$('bossHint').textContent='首领受伤翻倍 · '+Math.ceil(leader.threat)+' 秒后金莲掉心';return}
+ $('bossHint').textContent=castLeft>0?chiefs[i][3]+' '+castLeft.toFixed(1)+' 秒 · '+(game.charge===12?'点潮汐打断！':'潮汐充能中'):sealed>0?'封印中 '+sealed.toFixed(1)+' 秒 · 潮汐可解':chiefs[i][1]
+}
+function extraBestiary(){
+ return '<h3>十波冒险</h3><div class="beatMap">'+Array.from({length:10},(_,j)=>'<span class="'+(beat()===(j+1)%10?'here':'')+'">'+(j+1)+'　'+beats[(j+1)%10][0]+'</span>').join('')+'</div><h3>首领图鉴</h3><div class="chiefList">'+chiefs.map(([n,t,c],i)=>'<div><canvas data-chief="'+i+'" width="150" height="150"></canvas><span><b>第 '+(i+1)*10+' 波 · '+n+'</b>'+t+'</span></div>').join('')+'</div>'
+}
+
+
+
+const ult=[
+ ['星陨轰炸','锁定全场夜蛾，陨星命中后再炸伤身边目标。','#ff9777'],
+ ['万毒绽放','全场中毒，随后孢子依次引爆。','#a2f974'],
+ ['冰封碎界','冻结全场，冰晶碎裂时造成大范围伤害。','#84eaff'],
+ ['星绒守护神','召出巨型守护神，连续发射追踪星弹。','#dfa7ff'],
+ ['莲心震荡','金莲击退并伤害全场，随后修复伙伴。','#ff97be'],
+ ['黄金弹幕','连续扫射，每次命中获得 10 滴露水，不消耗存款。','#ffda65']
+];
+const mixes={
+ '01':['蚀骨火花','引燃所有中毒目标，造成 3 点伤害。没有毒源时先给最近的 3 只施毒。'],
+ '02':['彗星碎冰','冻结最近的 3 只，再分别造成 2 点范围伤害。'],
+ '03':['星灵机关枪','朝最靠近金莲的目标连续追射 8 发星弹。'],
+ '04':['荆棘流星','从受伤的伙伴处发出最多 5 道反击，每道 3 点。无人受伤时由金莲发射一道。'],
+ '05':['黄金星爆','轰击生命最高的目标，造成 4 点范围伤害，击破它再得 80 滴。'],
+ '12':['极寒毒雾','冰冻并感染距金莲 3 格内的夜蛾，毒素立即跳一次。'],
+ '13':['孢子军团','派出 5 颗追踪孢子，施毒并造成 2 点伤害。'],
+ '14':['剧毒荆棘','给每位伙伴生出毒刺，重创接触它们的敌人并施毒。'],
+ '15':['点金菌丝','提取毒露，每个中毒目标掉落 12 滴并受到 2 点伤害，最多 6 只。'],
+ '23':['雪星卫队','发出 4 颗追踪冰弹，每次命中冻结 1 秒。'],
+ '24':['寒冰壁垒','冻结金莲周围 2.8 格内敌人，给最虚弱的两位伙伴补一次护盾。'],
+ '25':['琥珀封印','冻结生命最高的敌人 2.5 秒，击碎其护盾并获得 35 滴露水。'],
+ '34':['星仔救援','两位最虚弱的伙伴各回复 1 点，并反击最近敌人 3 点。'],
+ '35':['寻宝精灵','连续追击 5 次，每次命中带回 10 滴露水。'],
+ '45':['金丝软甲','给最虚弱的 3 位伙伴补一次护盾，余钱每 500 滴给金莲冲击波加 1 点，最高 5 点。']
+};
+const chosen=()=>game.fusions||[];
+const pairReady=id=>[...id].every(i=>levelsNow[i]>=2);
+const fuseRoom=()=>chosen().length<2;
+const possible=()=>fuseRoom()&&Object.keys(mixes).some(k=>!chosen().includes(k)&&pairReady(k));
+function nextMix(id){
+ const i=schoolFor(id);
+ if(has(id)||!fuseRoom()||levelsNow[i]!==1)return '';
+ const options=Object.keys(mixes).filter(k=>k.includes(i)&&[...k].every(j=>+j===i||levelsNow[j]>=2));
+ return options.length?'<b>可融合 · '+mixes[options[0]][0]+(options.length>1?' 等 '+options.length+' 种':'')+'</b>':''
+}
+const equipped=()=>tier(game.main)?game.main:levelsNow.reduce((best,n,i)=>n>=3&&n>(levelsNow[best]||0)?i:best,-1);
+let fuseTime=[],cinema=null,shake=0,paceLock=0,popTime=0,spree=0,oldMeter=-1,sparkCombo=0,uiDirty=false;
+const quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function resetPulse(){
+ tempo=[];fuseTime=[3.6,6.6];paceLock=0;oldMeter=-1;uiDirty=false;
+ for(let t of game.plants){t.frozen=0;t.bonusGuard=false}
+}
+function pickFusion(id){
+ if(mode!=='ready'||!Object.hasOwn(mixes,id)||chosen().includes(id)||!pairReady(id)||!fuseRoom())return;
+ modal('确认融合？','<div class="confirmFusion">'+pairHTML(id)+'<h3>'+mixes[id][0]+'</h3><p>'+mixes[id][1]+'</p><p>本局无法更换，将占用第 '+(chosen().length+1)+' 个融合位置。</p></div>',[['再想想',fusionBook],['确认融合',()=>{
+  if(!fuseRoom()||chosen().includes(id))return;
+  (game.fusions??=[]).push(id);checkpointNow();countdown=3;ui();chime('fuse');banner('融合 · '+mixes[id][0]);ring(core,3,ult[+id[0]][2],.65)
+ },true]]);paintCards()
+}
+function pairHTML(id){
+ return '<span class="pair">'+[...id].map(i=>'<canvas data-k="'+schools[i].pic+'" width="180" height="180"></canvas>').join('')+'</span>'
+}
+function fusionBook(){
+ const can=mode==='ready',main=equipped(),order=id=>chosen().includes(id)?-10:4-[...id].reduce((n,k)=>n+Math.min(2,levelsNow[k]),0);
+ const list=Object.keys(mixes).sort((a,b)=>order(a)-order(b));
+ const item=id=>{
+  let owned=chosen().includes(id),enabled=can&&pairReady(id)&&!owned&&fuseRoom();
+  let label=owned?'已融合':!fuseRoom()?'已满':!pairReady(id)?'未解锁':can?'融合':'布阵时选';
+  return '<button data-mix="'+id+'" '+(enabled?'':'disabled')+' class="'+(owned?'owned':enabled?'can':'')+'">'+pairHTML(id)+'<span><b>'+mixes[id][0]+'</b><small>'+[...id].map(i=>schools[i].name+' '+Math.min(2,levelsNow[i])+'/2').join(' ＋ ')+'</small>'+mixes[id][1]+'</span><em>'+label+'</em></button>'
+ };
+ const rows=ult.map(([n,t,c],i)=>'<button data-main="'+i+'" class="'+(main===i?'equipped':'')+'" '+(tier(i)&&can&&main!==i?'':'disabled')+'><canvas data-k="'+schools[i].pic+'" width="180" height="180"></canvas><span><b>'+schools[i].name+' · '+n+'</b>'+t+'</span><em>'+(main===i?(tier(i,5)?'强化中':'装备中'):tier(i)?(can?'装备':'已解锁'):levelsNow[i]+'/3')+'</em></button>');
+ const groups=[
+  ['融合技 · '+chosen().length+'/2','两个流派各有 2 种星愿即可融合。每局只选两组，选定后无法更换。各自每 8 秒发动，开场错峰释放。',list.map(item).join('')],
+  ['流派大招','同流派 3 种星愿解锁，5 种强化。每次只能装备一个，布阵时可换。命中、击退和战斗时间都能蓄力，满能量时自动释放。',rows.join('')]
+ ];
+ modal('星光工坊','<div class="tabsFusion">'+groups.map(([title],i)=>'<button data-tab="'+i+'">'+title+'</button>').join('')+'</div><div id="workList"></div>',[['返回花园',()=>{countdown=3;ui()},true]]);
+ dlg.classList.add('fusionDialog');
+ function tab(n){
+  dlg.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',+b.dataset.tab===n));
+  $('workList').innerHTML='<p>'+groups[n][1]+'</p><div class="mixRows">'+groups[n][2]+'</div>';
+  paintCards();
+  for(let b of dlg.querySelectorAll('[data-main]'))b.onclick=()=>{
+   let i=+b.dataset.main;if(mode!=='ready'||!tier(i))return;
+   game.main=i;checkpointNow();chime('up');ui();tab(1)
+  };
+  for(let b of dlg.querySelectorAll('[data-mix]'))b.onclick=()=>pickFusion(b.dataset.mix)
+ }
+ dlg.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(+b.dataset.tab));
+ tab(possible()||main<0||chosen().length?0:1)
+}
+$('forge').onclick=fusionBook;
+function refreshForge(){
+ const b=$('forge'),i=equipped(),can=mode==='ready'&&possible();
+ b.hidden=game.wave<=3||mode==='lost';
+ b.classList.toggle('fuseNow',can);
+ b.querySelector('span').textContent=can?'✦ 可融合':i>=0?ult[i][0]:'✦ 星光工坊';
+ b.title='星光工坊 · 融合 '+chosen().length+'/2'+(i<0?'':(' · '+ult[i][0]+' · '+ult[i][1]));
+ oldMeter=-1;meterPulse()
+}
+function meterPulse(){
+ let n=sealed>0?-2:equipped()<0?-1:Math.min(100,Math.floor(game.energy||0));
+ if(n!==oldMeter){oldMeter=n;$('forge').style.setProperty('--charge',Math.max(0,n)+'%');$('forge').classList.toggle('sealed',n===-2)}
+}
+function chargePulse(n){
+ if(sealed<=0&&equipped()>=0)game.energy=Math.min(100,(game.energy||0)+n)
+}
+function addFlight(count,kind,power,c,interval=.14){
+ for(let i=0;i<count;i++)tempo.push({left:i*interval,kind,power,c,i})
+}
+function runFlight(a){
+ let v=nearest(core),c=a.c;
+ if(!v)return;
+ let point={x:Math.sin(a.i*2.4)*.88,y:-.55+.25*Math.cos(a.i*2.4)};
+ if(a.kind==='meteor'){
+  v=enemies.filter(e=>e.hp>0)[a.i%enemies.filter(e=>e.hp>0).length];
+  point={x:v.x+1.7,y:v.y-4};ring(v,1.28,c);
+  splash(v,1.28,a.power,c)
+ }else{
+  if(a.kind==='spore'||a.kind==='snow'){
+   const pool=enemies.filter(e=>e.hp>0);v=pool[a.i%pool.length]
+  }
+  if(a.kind==='spore')infect(v);
+  if(a.kind==='snow')iceLock(v,1);
+  if(a.kind==='guardian')point={x:0,y:-1.1};
+  if(a.kind==='cash'){game.dew+=10;$('water').textContent=game.dew}
+  harm(v,a.power,c)
+ }
+ ray(point,v,c);shower(v,'gold',2)
+}
+function triage(n){
+ return game.plants.slice().sort((a,b)=>a.hp-b.hp).slice(0,n)
+}
+function doMix(id){
+ let c=ult[+id[1]][2],v=nearest(core,Infinity,null,true),arr=enemies.filter(e=>e.hp>0).sort((a,b)=>dist(a,core)-dist(b,core));
+ if(!v)return;
+ let shot=(t,n)=>{let z=nearest(t);if(z){ray(t,z,c);harm(z,n,c)}};
+ let freeze=(e,n)=>{iceLock(e,n);ring(e,.62,'#a3e4ff')};
+ switch(id){
+  case '01':if(!arr.some(e=>e.dot))arr.slice(0,3).forEach(infect);for(let e of arr)if(e.dot){ring(e,.54,c);harm(e,3,c)}break;
+  case '02':for(let e of arr.slice(0,3)){freeze(e,.85);splash(e,.95,2,c)}break;
+  case '03':addFlight(8,'rapid',1,c,.11);break;
+  case '04':{let a=triage(5).filter(t=>t.hp<5);for(let t of a.length?a:[core])shot(t,3);break}
+  case '05':splash(v,1.6,4,c);if(v.hp<=0)game.dew+=80;break;
+  case '12':ring(core,3,c,.62);for(let e of arr)if(dist(e,core)<3){infect(e);freeze(e,1.25);harm(e,(e.toxin||1)+1,c)}break;
+  case '13':addFlight(5,'spore',2,'#bcf87b');break;
+  case '14':for(let e of arr)if(game.plants.some(t=>t.cells.some(p=>dist(e,p)<1.12))){infect(e);ring(e,.6,c);harm(e,4,c)}break;
+  case '15':for(let e of arr.filter(e=>e.dot).slice(0,6)){game.dew+=12;ray(e,core,c);harm(e,2,c)}break;
+  case '23':addFlight(4,'snow',1,'#a4edff');break;
+  case '24':for(let e of arr)if(dist(e,core)<=2.8)freeze(e,1.7);for(let t of triage(2)){t.bonusGuard=true;ring(t,.65,c)}break;
+  case '25':freeze(v,2.5);v.shield=0;if(champion(v)&&twin)twin.shield=leader.shield=0;game.dew+=35;break;
+  case '34':for(let t of triage(2)){t.hp=Math.min(5,t.hp+1);effect(t,'heal',.8);shot(t,3)}break;
+  case '35':addFlight(5,'cash',1,c);break;
+  case '45':for(let t of triage(3)){t.bonusGuard=true;ring(t,.6,c)}splash(core,2.6,Math.min(5,1+Math.floor(game.dew/500)),c);break
+ }
+ $('water').textContent=game.dew;
+ popup({x:0,y:-.7},mixes[id][0],'#fff4ad');ring(core,1.5,c,.42);chime('fuse')
+}
+function unleash(i){
+ const [name,,c]=ult[i],plus=tier(i,5)?1:0;
+ let victims=enemies.filter(v=>v.hp>0);
+ game.energy=0;paceLock=8.5;
+ cinema={i,c,age:0,points:victims.slice(0,20).map(v=>({x:v.x,y:v.y}))};
+ slow=quietMotion.matches?0:.26;shake=.26;
+ chime('blast'+i);chime('impact');banner((plus?'极 · ':'')+name);
+ for(let v of victims){
+  if(i===1){infect(v);v.fusePoison=.36+Math.random()*.55;v.fusePower=2+plus}
+  if(i===2){iceLock(v,1.32);v.shatterIn=v.ice;v.shatterPower=2+plus}
+  if(i===4){let k=2.8/Math.max(.1,dist(v,core));v.vx+=v.x*k;v.vy+=v.y*k;harm(v,3+plus,c)}
+  if(i===0){ray({x:v.x+1.4,y:v.y-3.9},v,c);harm(v,2+plus,c)}
+ }
+ if(i===0)addFlight(4+plus*2,'meteor',2,c,.24);
+ if(i===3)addFlight(10+plus*4,'guardian',2,c,.18);
+ if(i===4){for(let t of triage(plus?6:3)){t.hp=Math.min(5,t.hp+1);effect(t,'heal',.76)}}
+ if(i===5)addFlight(14+plus*6,'cash',1,c,.11);
+ ring(core,6,c,.68)
+}
+function stepPulse(dt){
+ tickChief(dt);
+ if(!enemies.some(e=>e.hp>0)||sealed>0)return;
+ paceLock-=dt;
+ for(let a of tempo)if((a.left-=dt)<=0)runFlight(a);
+ tempo=tempo.filter(a=>a.left>0);
+ chosen().forEach((id,j)=>{if((fuseTime[j]-=dt)<=0){fuseTime[j]+=8;doMix(id)}});
+ chargePulse(dt*6);
+ if(game.energy>=100&&paceLock<=0&&equipped()>=0){
+  let live=enemies.filter(e=>e.hp>0);
+  if(live.length&&(isBoss()||live.length>=3||live.some(v=>v.hp>6&&dist(v,core)<2.3)))unleash(equipped())
+ }
+}
+function movePulse(e,dt){
+ if(e.fusePoison>0&&(e.fusePoison-=dt)<=0)splash(e,1.3,e.fusePower,ult[1][2]);
+ if(e.shatterIn>0&&(e.shatterIn-=dt)<=0){splash(e,1.1,e.shatterPower,ult[2][2]);shower(e,'bubble',5)}
+}
+
+
+
+Object.assign(tones,{blast0:[1780,90,.45],blast1:[410,1280,.39],blast2:[2260,610,.44],blast3:[380,1960,.5],blast4:[180,42,.53],blast5:[1750,390,.36],impact:[138,36,.29],fuse:[750,1780,.21],arrive:[310,96,.64],roar:[232,57,.45],signal:[445,890,.28]});
+function chiefPortrait(i,size){
+ ctx.save();ctx.scale(size,size);
+ const c=chiefs[i][2];glow(core,.89,c+'82');
+ for(let d of [-1,1]){
+  ctx.save();ctx.scale(d,1);
+  if(i===0){
+   oval(.32,.14,.17,.142,'#f5a471',-.5,'#9c4c67');oval(.346,.119,.102,.08,'#ffe3aa')
+  }else if(i===1){
+   for(let j=0;j<3;j++)gem(.39+.07*Math.sin(j),-.31+j*.24,.135,'#b3f9ff',j*.54)
+  }else if(i===2){
+   for(let y of [-.2,.15]){oval(.34,y,.28,.15,'#ff99c1',y*5,'#fff0d6');oval(.4,y,.106,.08,'#fff6d2')}
+  }else if(i===3){
+   oval(.37,0,.21,.4,'#7f549c',.4,'#ffeaff');gem(.452,-.19,.094,c)
+  }else{
+   for(let j=0;j<3;j++)gem(.43,-.26+j*.24,.12,'#655195',.55);
+   oval(.04,.05,.68,.19,'#00000000',-.44,'#fff4ad',.025)
+  }
+  ctx.restore()
+ }
+ ctx.save();ctx.filter=['saturate(1.4)','hue-rotate(212deg)','hue-rotate(323deg)','hue-rotate(272deg)','hue-rotate(255deg) brightness(.77)'][i];
+ img(8,core,1.02,.9+.06*Math.sin(clock*18));ctx.restore();
+ if(i===0){oval(-.15,.135,.077,.058,'#ffca99');oval(.15,.135,.077,.058,'#ffca99')}
+ crown(-.29,c);gem(0,-.173,.065,c,clock*.32);
+ ctx.restore()
+}
+function paintChiefs(){
+ const main=ctx;
+ try{for(let v of dlg.querySelectorAll('[data-chief]')){ctx=v.getContext('2d');ctx.setTransform(111,0,0,111,75,79);ctx.clearRect(-1,-1,2,2);chiefPortrait(+v.dataset.chief,1)}}
+ finally{ctx=main}
+}
+function customSprite(e,s){
+ if(champion(e)){chiefPortrait(chiefId(),s);return}
+ if(e.bounty){glow(core,.98,'#ffe259da');ctx.filter='sepia(.93) saturate(2)';img(7,core,s);ctx.filter='none';gem(0,-.36,.205,'#ffdc3c',clock);return}
+ if(e.role==='fake')ctx.globalAlpha=.46;
+ if(e.kind==='puff'){s*=.82;glow(core,.52,'#fff4bebb');ctx.filter='brightness(1.25) saturate(.7)'}
+ img(e.boss?8:7,core,s,.92+.13*Math.sin(clock*19+e.phase))
+}
+function pulsePaint(dt){
+ if(leader&&leader.hp>0){
+  if(twin&&twin.hp>0){
+   line(twin,leader,'#a6377988',.092);ctx.setLineDash([.1,.12]);line(twin,leader,'#ffdfea',.043);ctx.setLineDash([])
+  }
+  if(castLeft>0){
+   let c=chiefs[chiefId()][2],u=castLeft/2.55;
+   path(leader.x,leader.y,1.06,c+'45');path(leader.x,leader.y,1.06,'white',true,.031);
+   ctx.beginPath();ctx.arc(leader.x,leader.y,1.04,-PI/2,-PI/2+u*2*PI);ctx.strokeStyle='#eb4263';ctx.lineWidth=.09;ctx.stroke();
+   let y=clamp(leader.y+1.35,1-H/S/2,H/S/2-.55);
+   textAt(clamp(leader.x,-W/S/2+1.45,W/S/2-1.45),y,chiefs[chiefId()][3]+' '+castLeft.toFixed(1),'#fff7a2',.31)
+  }
+ }
+ for(let t of game.plants){
+  if(t.frozen>0){path(t.x,t.y,.52,'#acf1ff99');path(t.x,t.y,.52,'#defeff',true,.035);textAt(t.x,t.y,'❄','#fcfdff',.51)}
+  if(t.bonusGuard)path(t.x,t.y,.48,'#ffeda7',true,.044)
+ }
+ if(popTime>0){
+  popTime-=dt;let a=Math.min(1,Math.max(0,popTime*4)),x=1.05-W/S/2,y=1.57-H/S/2;
+  ctx.save();ctx.globalAlpha=a;
+  textAt(x,y,spree+' 连击',spree>=10?'#fff098':'#fff8fc',spree>=10?.36:.31);
+  ctx.restore()
+ }
+ if(!cinema)return;
+ const f=cinema,{i,c,points}=f;f.age+=dt;
+ const u=clamp(f.age/(i===3?1.44:1.03),0,1);
+ if(u>=1){cinema=null;return}
+ ctx.save();ctx.globalAlpha=Math.min(1,(1-u)*3)*(quietMotion.matches?.36:.92);
+ const a=PI*2*u,r=6*(1-(1-u)**3);
+ if(!quietMotion.matches){
+  const g=ctx.createRadialGradient(0,0,.12,0,0,6.8);g.addColorStop(0,c+'24');g.addColorStop(.54,'#3516500a');g.addColorStop(1,'#41206172');
+  ctx.fillStyle=g;ctx.fillRect(-W/S,-H/S,2*W/S,2*H/S);
+  for(let j=0;j<20;j++){
+   let angle=PI*.1*j+.17*u,rr=r*(.5+.57*(j%4)/3),x=rr*Math.cos(angle),y=rr*Math.sin(angle);
+   line({x:x*.86,y:y*.86},{x,y},c+'bb',.043);
+   sparkle(x,y,.07+.1*Math.sin(u*PI),j%2?c:'#fffbd0')
+  }
+ }
+ if(i===4||i===5||i===3){
+  for(let j=0;j<3;j++){let rad=r-.56*j;if(rad>0)path(0,0,rad,j===1?'#fff8ce':c,true,.035+j*.02)}
+ }
+ if(i===3){
+  let p={x:0,y:-.93-.3*Math.sin(PI*u)};
+  glow(p,2.75,'#fff8b9cc');img(0,p,2.5+.18*Math.sin(a));
+  for(let j of [-1,1])sparkle(.96*j,p.y-.65,.23,'#fffbc9')
+ }
+ if(i===5)for(let j=0;j<11;j++){
+  let theta=2*PI*j/11+a*.22;gem((.68+u)*Math.cos(theta),(.68+u)*Math.sin(theta),.15,c,theta)
+ }
+ if(i<=2)for(let [j,p] of points.entries()){
+  let d=clamp((u-(j%4)*.042)*1.6,0,1);
+  if(i===0){
+   let dest={x:p.x+(1-d)*1.5,y:p.y-(1-d)*3.3},tip={x:dest.x+.65,y:dest.y-1.43};
+   line(tip,dest,'#ff867467',.25);line(tip,dest,'#fff9ca',.075);gem(dest.x,dest.y,.22,c,a)
+  }else if(i===1){
+   path(p.x,p.y,.14+d*.93,'#99f85d3b');path(p.x,p.y,.14+d*.93,'#eaffac',true,.035);
+   for(let n=0;n<4;n++)oval(p.x+Math.sin(a+n*1.6)*d,p.y+Math.cos(a+n*1.6)*d,.07,.14,c,a+n,'white')
+  }else{
+   for(let n=0;n<6;n++){let b=n*PI/3,k=.16+d*d*.9;
+    oval(p.x+k*Math.cos(b),p.y+k*Math.sin(b),.2,.066,'#b1f5ff',b,'white')}
+  }
+ }
+ ctx.restore()
 }
 
 
