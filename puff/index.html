@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fbe3e8">
-<title>星星爆破队 · 星绒乐园</title>
+<title>boom沙卡拉卡</title>
+<meta property="og:title" content="boom沙卡拉卡"><meta name="description" content="和小星星一起炸开饼干迷宫，寻找星门。支持单人闯关和同键盘双人对战。">
 <style>
 *{box-sizing:border-box}html{color-scheme:light;--ink:#643f56;--pink:#bf5572;--shadow:#c493ab;--cream:#fff9ec}
 body{margin:0;background:radial-gradient(ellipse at 15% 15%,#fff6db,transparent 52%),radial-gradient(ellipse at 92% 92%,#e4d9ff,transparent 58%),linear-gradient(135deg,#ffdeeb,#f6dfed);color:var(--ink);font:15px/1.4 "Microsoft YaHei UI","PingFang SC",sans-serif;min-height:100svh;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
@@ -129,11 +130,29 @@ button:focus-visible{outline-color:#35766a}button:active,button.pressed{box-shad
  #pad{filter:drop-shadow(0 5px 4px #17362c20)}
 }
 
+h1{letter-spacing:.01em;font-variant-ligatures:none}
+#shareQR{width:min(205px,47vw,40svh);height:auto;image-rendering:pixelated;border-radius:10px;padding:0;margin:3px auto;display:block}
+#shareUrl{width:100%;font-size:13px;color:#335348;border:1px solid #cad7c7;background:#fffcf3;padding:10px;border-radius:10px;user-select:text;-webkit-user-select:text}
+.dialog:has(#shareQR) .mascot{display:none}
+@media(pointer:coarse) and (max-width:760px){#share{margin-left:auto}#sound{margin-left:0}}
+@media(max-width:449px),(max-height:515px){header{gap:5px}header .logo{width:35px}header button{min-width:30px;height:30px;font-size:14px}h1{font-size:clamp(16px,5vw,20px)}}
+@media(max-width:449px) and (pointer:fine),(max-height:515px) and (pointer:fine){header .logo{display:none}#versus{min-width:30px;padding:0}#versus svg{display:block}#versus span{display:none}}
+@media(max-width:760px) and (orientation:landscape) and (max-height:520px){header{gap:3px}header button{min-width:26px;height:26px}h1{font-size:14px}#versus{min-width:26px}}
+
+.dialog:has(#shareQR) #body{width:100%}
+#shareUrl{resize:none;font-family:inherit;line-height:1.4;word-break:break-all}
+@media(max-width:360px){
+ #name{white-space:nowrap}
+ #readout .stat{padding:0;gap:1px}
+ #hud{padding-inline:5px}#stage{gap:3px}#num{padding-inline:5px}
+}
+
 </style></head>
 <body>
 <main id="app">
-<header><canvas class="logo mascot" width="160" height="160" aria-hidden="true"></canvas><h1>星星爆破队</h1>
+<header><canvas class="logo mascot" width="160" height="160" aria-hidden="true"></canvas><h1>boom沙卡拉卡</h1>
 <button id="versus" title="同键盘双人对战"><svg viewBox="0 0 24 24"><path d="M3 3l5 1 12 15M21 3l-5 1L4 19M13 18l6-6M5 12l6 6"/></svg><span>双人对战</span></button>
+<button id="share" aria-label="分享游戏" title="分享游戏"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg></button>
 <button id="sound"></button><button id="help" aria-label="玩法说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.01"/></svg></button>
 <button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button></header>
 <section id="cabinet"><canvas id="world" width="880" height="880" aria-label="星星的饼干迷宫"></canvas><div id="toast" role="status"></div></section>
@@ -233,7 +252,7 @@ function pause(){
 }
 function confirmReset(){modal('从第一关开始？','当前闯关进度会重置。',[['返回'],['重新开始',startOver]])}
 function help(){
- modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机按住方向盘移动，点右侧按钮放弹。</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>共五关，自动保存到本关开头。</p>',[['知道了']])
+ modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机按住方向盘移动，点右侧按钮放弹。</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>走进星门自动进入下一关并保存。新关等你移动或放弹再开始。</p>',[['知道了']])
 }
 $('pause').onclick=pause;$('help').onclick=help;
 $('versus').onclick=()=>duel?modal('返回单人闯关？','会保留之前的单人进度。',[['继续对战'],['返回闯关',resumeSolo]]):modal('双人对战 · 共用键盘','<p>紫星用 WASD 移动，空格放弹。<br>金星用方向键移动，回车放弹。</p><p>先赢两局获胜。单人进度保留到本关开头。</p>',[['返回'],['开始对战',versus]]);
@@ -254,8 +273,17 @@ function conclude(){
   try{localStorage.removeItem(key)}catch{}
   modal('五关全通！','共击退 '+total+' 只夜蛾。<br>星星带着 '+players[0].hp+' 颗心平安回家了。',[['再玩一次',startOver]]);return
  }
- const {cap,range,boots,hp}=players[0];entry={level:level+1,total,stats:{cap,range,boots,hp:Math.min(3,hp+1)}};save();
- modal('第 '+(level+1)+' 关通过！','带着已收集的道具前往「'+names[level+1]+'」。<br>'+(hp<3?'星星恢复了一颗心。':'星星满血过关！'),[['下一关',begin]])
+}
+function enterGate(){
+ // Damage and defeat have already resolved. A surviving player may pass even during a blast.
+ if(level===names.length-1)return finish();
+ const {cap,range,boots,hp}=players[0];
+ entry={level:level+1,total,stats:{cap,range,boots,hp:Math.min(3,hp+1)}};
+ save();
+ begin();
+ say('第 '+level+' 关通过 · '+names[level],1.4);
+ hint('已进入第 '+(level+1)+' 关，移动或放弹开始。',2.5);
+ chime('wish')
 }
 function finish(){if(phase!=='ending'){phase='ending';timer=.65;resetInput()}}
 function canPlay(){return ready&&$('veil').hidden&&(phase==='play'||phase==='ready')}
@@ -420,9 +448,20 @@ function update(dt){
   }
  }
  if(players.some(p=>!p.alive))return finish();
- if(!duel&&!bugs.length&&grid(players[0])===door&&cells[door]===0&&!flames.has(door))finish()
+ if(!duel&&!bugs.length&&grid(players[0])===door&&cells[door]===0)return enterGate()
 }
 
+
+$('share').onclick=()=>{
+ const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom1';
+ modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
+ const field=$('shareUrl'),btn=$('choices').lastChild;
+ field.onclick=()=>field.select();
+ btn.onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);btn.textContent='已复制'}
+  catch{field.focus();field.select();btn.textContent='请手动复制'}
+ }
+};
 
 const boxes=[[6,3,409,407],[418,0,413,413],[832,0,414,414],[3,416,402,399],[406,416,416,405],[802,451,452,340],[4,822,386,431],[391,858,425,370],[817,848,436,380]];
 const stamp=[];function sprites(){for(let i=0;i<9;i++){let c=document.createElement("canvas"),s=c.getContext('2d'),[x,y,w,h]=boxes[i];c.width=c.height=200;let a=198/Math.max(w,h);s.imageSmoothingQuality='high';s.drawImage(atlas,x,y,w,h,100-w*a/2,100-h*a/2,w*a,h*a);if(i===4||i===5){s.globalCompositeOperation="destination-in";s.beginPath();let coords=i===4?[[0,0],[200,0],[200,93],[183,151],[183,200],[0,200]]:[[0,0],[200,0],[200,200],[0,200],[0,110],[14,98],[14,0]];for(let [a,b] of coords)s.lineTo(a,b);s.closePath();s.fill();s.globalCompositeOperation="source-over"}
