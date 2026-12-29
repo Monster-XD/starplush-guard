@@ -147,6 +147,54 @@ h1{letter-spacing:.01em;font-variant-ligatures:none}
  #hud{padding-inline:5px}#stage{gap:3px}#num{padding-inline:5px}
 }
 
+#controls{gap:6px;justify-content:space-between;--sz:56px;-webkit-touch-callout:none}
+#pad{width:41%;max-width:120px}
+#drop{width:29%;max-width:90px;font-size:14px}
+#pad.joystick{background:radial-gradient(circle,#b5c9ba 24%,#e7eddf 59%,#fdfcf2);border:1px solid #95ad9e99;border-radius:50%;box-shadow:inset 0 0 0 4px #fdfdf588,inset 0 2px 10px #1740332b,0 3px 0 #99afa1,0 6px 10px #2345331a}
+#pad.joystick button,#pad.joystick button.pressed{color:#59796d;background:transparent;box-shadow:none;transform:none}
+#pad.joystick button.pressed{color:#1d4c42}
+#pad.joystick button svg{width:34%;height:34%}
+#pad.joystick i{grid-area:auto;position:absolute;inset:27%;z-index:1;border-radius:50%;pointer-events:none;transform:translate(var(--kx),var(--ky));transition:transform .13s ease-out;background:linear-gradient(145deg,#689385,#305a50 80%);box-shadow:inset 0 2px 1px #96b6a6,inset 0 0 0 3px #517d6e,0 4px 0 #22473d,0 7px 9px #183e3560}
+#pad.joystick.held i{transition:none}
+#pad.joystick i:after{width:46%;height:46%;background:#41695d75;box-shadow:0 1px #acd1c180,inset 0 2px 2px #193f3659}
+#ability{display:grid;place-items:center;gap:7px;width:var(--sz);flex-shrink:0}
+#skill{border-radius:50%;width:var(--sz);height:var(--sz);position:relative;flex-direction:column;gap:0;font-size:clamp(11px,calc(var(--sz)*.18),14px);background:linear-gradient(150deg,#fff8df,#f2dda9);box-shadow:0 4px #b89b64,0 7px 8px #86663030,inset 0 0 0 2px #fff6ce,inset 0 0 0 4px #eace93;color:#704f29}
+#skill svg{width:50%;height:48%}
+#skill.pressed{transform:translateY(3px);box-shadow:0 1px #ba9453,inset 0 2px 5px #ae7d3e75}
+#skill b{position:absolute;inset:0;border-radius:100%;display:grid;place-items:center;background:#173e37ce;color:#fffbe1;font-size:19px}
+#swap{font-size:11px;background:none;box-shadow:none;white-space:nowrap;color:#566e60;padding:3px 0}
+#keys{line-height:1.65}
+#duelPowers{display:grid;gap:12px}
+#duelPowers div{display:grid;grid-template-columns:1fr auto;align-items:center;background:#edf0e6;padding:10px;border-radius:15px;font-weight:700}
+#duelPowers span{display:flex;gap:5px;align-items:center;font-size:14px}
+#duelPowers small{grid-column:1/-1}
+#duelPowers svg{height:26px;width:26px}
+#duelPowers b{color:#ad503b}
+.dialog:has(#powerList) .mascot,.dialog:has(#switchControl) .mascot{display:none}
+.dialog:has(#powerList) #body{width:100%;color:#637969;font-size:13px}
+#powerList{display:grid;gap:9px;margin:4px 0 16px}
+#powerList button{text-align:left;justify-content:start;padding:10px;gap:12px;background:#f4f1e6;box-shadow:0 2px #d8d4c3}
+#powerList button[aria-pressed=true]{background:#e3eee0;box-shadow:inset 0 0 0 2px #598372}
+#powerList svg{width:34px;height:34px;flex-shrink:0}
+#powerList b{display:block;font-size:16px}
+#powerList button[aria-pressed=true] b:after{content:"已选";font-size:11px;color:#fff9e5;background:#417161;padding:2px 6px;margin-left:8px;border-radius:9px}
+#powerList small{font-size:13px;font-weight:500}
+@media(max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){
+ #controls{--sz:clamp(58px,17.5vw,78px);justify-content:space-around}
+ #pad{width:min(39vw,19svh);max-width:158px}
+ #drop{width:clamp(84px,25.5vw,110px);max-width:none;font-size:16px}
+ #swap{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #controls{--sz:51px;gap:4px}
+ #pad{max-width:108px}#drop{font-size:13px}#keys{line-height:1.3}
+}
+@media(max-height:520px){.dialog{padding:14px 16px;gap:4px}#powerList{gap:5px;margin-bottom:7px}#powerList button{padding:5px 9px}#powerList b,#powerList small{display:inline;font-size:12px}#powerList b{margin-right:5px}#powerList button[aria-pressed=true] b:after{display:none}}
+@media(min-width:761px) and (max-height:515px){
+ #versus{padding:0;min-width:30px}#versus span{display:none}#versus svg{display:block}h1{font-size:16px}
+}
+@media(pointer:coarse) and (max-height:515px){#versus,#keys{display:none}#share{margin-left:auto}#sound{margin-left:0}}
+
 </style></head>
 <body>
 <main id="app">
@@ -162,8 +210,8 @@ h1{letter-spacing:.01em;font-variant-ligatures:none}
 <div id="readout"><div class="stat" id="capacity"><small>炸弹</small><b id="bombs"></b></div><div class="stat" id="reach"><small>威力</small><b id="range"></b></div><div class="stat" id="feet"><small>速度</small><b id="speed"></b></div></div>
 </div>
 <div id="say"><canvas class="mascot" width="160" height="160" aria-hidden="true"></canvas><p id="hint"></p></div>
-<div id="controls"><div id="pad" aria-label="方向键"><i></i></div><button id="drop" aria-label="放炸弹">放弹</button></div>
-<div id="keys">方向键 / WASD 移动　 空格放弹</div>
+<div id="controls"><div id="pad" aria-label="方向键"><i></i></div><div id="ability"><button id="skill"></button><button id="swap">长按换招</button></div><button id="drop" aria-label="放炸弹">放弹</button></div>
+<div id="duelPowers" hidden><div>紫星<span id="power0"></span><small>WASD 移动 · 空格放弹 · Q 换招 · E 使用</small></div><div>金星<span id="power1"></span><small>方向键移动 · 回车放弹 · / 换招 · 右 Shift 使用</small></div></div><div id="keys">方向键 / WASD 移动　 空格放弹</div>
 <div id="tips"><div class="sample"><canvas></canvas>饼干可炸</div><div class="sample"><canvas></canvas>石墙挡火</div><div class="sample"><canvas></canvas>星门出口</div><div class="sample"><canvas></canvas>避开夜蛾</div></div></aside>
 </main>
 <div id="veil" hidden><div class="paper dialog" role="dialog" aria-modal="true" aria-labelledby="heading"><canvas class="mascot" width="160" height="160" aria-label="星星"></canvas><h2 id="heading"></h2><div id="body"></div><div id="choices"></div></div></div>
@@ -229,11 +277,12 @@ function begin(){
  level=duel?0:entry.level;total=duel?0:entry.total;
  seed=duel?29082+win[0]+win[1]*3:3407+level*125;
  players=duel?[avatar(0,{hp:1,cap:2}),avatar(120,{hp:1,cap:2})]:[avatar(0,entry.stats)];
- lay();refresh();paintBoard()
+ lay();resetPowers();refresh();paintBoard()
 }
 function say(text,time=1.2){$('toast').textContent=text;$('toast').style.opacity=1;msgLeft=time}
 function hint(text,time=3){tip=text;tipTime=time;refresh()}
 function resetInput(){
+ resetStick();cancelSkillPress();
  held[0].length=held[1].length=0;queued[0]=queued[1]=null;padId=swipe=null;padDir=-1;
  document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))
 }
@@ -252,10 +301,10 @@ function pause(){
 }
 function confirmReset(){modal('从第一关开始？','当前闯关进度会重置。',[['返回'],['重新开始',startOver]])}
 function help(){
- modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机按住方向盘移动，点右侧按钮放弹。</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>走进星门自动进入下一关并保存。新关等你移动或放弹再开始。</p>',[['知道了']])
+ modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。紫星 Q 换招、E 使用，金星 / 换招、右 Shift 使用。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机左手拖动摇杆或按方向键，右手点放弹。</p><p>轻点技能使用，长按换招。键盘 Q 换招、E 使用。四招共用 7 秒冷却。</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>走进星门自动进入下一关并保存。新关等你移动或放弹再开始。</p>',[['知道了']])
 }
 $('pause').onclick=pause;$('help').onclick=help;
-$('versus').onclick=()=>duel?modal('返回单人闯关？','会保留之前的单人进度。',[['继续对战'],['返回闯关',resumeSolo]]):modal('双人对战 · 共用键盘','<p>紫星用 WASD 移动，空格放弹。<br>金星用方向键移动，回车放弹。</p><p>先赢两局获胜。单人进度保留到本关开头。</p>',[['返回'],['开始对战',versus]]);
+$('versus').onclick=()=>duel?modal('返回单人闯关？','会保留之前的单人进度。',[['继续对战'],['返回闯关',resumeSolo]]):modal('双人对战 · 共用键盘','<p>紫星用 WASD 移动，空格放弹。<br>金星用方向键移动，回车放弹。</p><p>紫星 Q 换招、E 使用，金星 / 换招、右 Shift 使用。<br>先赢两局获胜。单人进度保留到本关开头。</p>',[['返回'],['开始对战',versus]]);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause()});
 addEventListener('blur',()=>{resetInput();if(phase==='play')pause()});
 function conclude(){
@@ -290,11 +339,12 @@ function canPlay(){return ready&&$('veil').hidden&&(phase==='play'||phase==='rea
 function start(){if(phase==='ready'){phase='play';refresh()}}
 function press(j,d){
  if(!canPlay()||!players[j])return;
- start();held[j]=held[j].filter(k=>k!==d);held[j].push(d);queued[j]={d,until:elapsed+.28}
+ start();players[j].face=d;held[j]=held[j].filter(k=>k!==d);held[j].push(d);queued[j]={d,until:elapsed+.28}
 }
 function release(j,d){held[j]=held[j].filter(k=>k!==d)}
 function drop(j){
  if(!canPlay()||!players[j])return;
+ if(players[j].air||players[j].stun)return;
  start();const a=players[j],i=grid(a);
  if(bombs.some(b=>b.i===i))return;
  if(bombs.filter(b=>b.who===j).length>=a.cap){if(!duel)hint('等炸弹爆开，就能放下一颗。',1.1);return}
@@ -310,7 +360,7 @@ addEventListener('keydown',e=>{
   if($('veil').hidden)pause();
   else if(phase!=='ended'){
    const buttons=$('choices');
-   (buttons.lastChild.textContent==='继续'?buttons.lastChild:buttons.firstChild).click()
+   ((['继续','知道了','返回游戏'].includes(buttons.lastChild.textContent))?buttons.lastChild:buttons.firstChild).click()
   }
   return
  }
@@ -325,18 +375,96 @@ for(let d=0;d<4;d++){
  const b=document.createElement('button');b.dataset.dir=d;b.ariaLabel=['上','右','下','左'][d];
  b.innerHTML='<svg style="transform:rotate('+90*d+'deg)" viewBox="0 0 24 24"><path d="M10 4Q12 1 14 4L23 17Q24 20 21 20H3Q0 20 1 17Z"/></svg>';pad.append(b)
 }
-function padMove(e){
- if(padId!==e.pointerId)return;const b=pad.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
- let d=Math.hypot(x,y)<b.width*.113?-1:Math.abs(x)>Math.abs(y)?x>0?1:3:y>0?2:0;
- if(d===padDir)return;
- if(padDir>=0)release(0,padDir);if(d>=0)press(0,d);padDir=d;
- pad.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('pressed',i===d))
+// One thumb sets the heading. The game still moves between cell centres.
+const stickPref='starplush-puff-control-v1';
+let stickMode,origin=null,corner=null,stickMoved=false;
+try{stickMode=localStorage.getItem(stickPref)}catch{}
+function setControl(mode){
+ stickMode=mode;
+ pad.classList.toggle('joystick',mode==='stick');
+ pad.setAttribute('aria-label',mode==='stick'?'四向摇杆':'十字方向键');
+ resetStick()
 }
-pad.onpointerdown=e=>{if(padId!==null)return;padId=e.pointerId;pad.setPointerCapture(padId);padMove(e)};
+function resetStick(){
+ origin=corner=null;stickMoved=false;
+ pad.classList.remove('held');pad.style.setProperty('--kx','0px');pad.style.setProperty('--ky','0px');
+}
+function controlHelp(){
+ help();if(duel)return;
+ const button=document.createElement('button');
+ button.textContent=stickMode==='stick'?'切换十字键':'切换摇杆';button.id='switchControl';
+ button.onclick=()=>{
+  setControl(stickMode==='stick'?'buttons':'stick');
+  try{localStorage.setItem(stickPref,stickMode)}catch{}
+  $('veil').hidden=true;$('app').inert=false;hint(stickMode==='stick'?'摇杆已启用 · 推向路口可提前转弯':'已切换为十字方向键',2)
+ };
+ $('choices').prepend(button)
+}
+$('help').onclick=controlHelp;
+setControl(stickMode||((matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0)?'stick':'buttons'));
+function steer(d){
+ if(d===padDir)return;
+ const p=players[0],last=padDir;
+ if(last>=0)release(0,last);
+ if(d>=0){
+  const prev=last>=0?last:p.dir;
+  const elbow=p.i!==p.to?p.to:p.i;
+  const forward=neighbour(elbow,prev);
+  if((last>=0||p.i!==p.to)&&prev%2!==d%2&&!walk(neighbour(elbow,d))&&walk(forward)&&walk(neighbour(forward,d))){
+   corner={forward:prev,d,until:elapsed+.52}
+  }else corner=null;
+  press(0,d)
+ }else{
+  queued[0]=null;corner=null
+ }
+ padDir=d;pad.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('pressed',i===d))
+}
+function padMove(e){
+ if(e.pointerId!==padId||!origin)return;
+ let x=e.clientX-origin.x,y=e.clientY-origin.y;
+ let r=Math.hypot(x,y),limit=origin.size*.26;
+ if(stickMode==='stick'){
+  const k=Math.min(1,limit/(r||1));
+  pad.style.setProperty('--kx',((origin.ox+x*k).toFixed(1))+'px');
+  pad.style.setProperty('--ky',((origin.oy+y*k).toFixed(1))+'px');
+  if(e.type==='pointermove'&&Math.hypot(e.clientX-origin.startX,e.clientY-origin.startY)>6)stickMoved=true
+ }
+ if(r<origin.size*(padDir>=0?.064:.095)){steer(-1);return}
+ let axis=Math.abs(x)>Math.abs(y)?1:0;
+ if(stickMode==='stick'&&padDir>=0&&Math.max(Math.abs(x),Math.abs(y))<1.21*Math.min(Math.abs(x),Math.abs(y)))axis=padDir%2;
+ steer(axis?(x>0?1:3):(y>0?2:0))
+}
+pad.onpointerdown=e=>{
+ if(padId!==null||!canPlay()||e.button!==0)return;
+ e.preventDefault();padId=e.pointerId;pad.setPointerCapture(padId);
+ const b=pad.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const x=e.clientX-cx,y=e.clientY-cy,r=Math.hypot(x,y);
+ const k=stickMode==='stick'?Math.min(1,b.width*.115/(r||1)):0;
+ origin={x:cx+x*k,y:cy+y*k,ox:x*k,oy:y*k,size:b.width,startX:e.clientX,startY:e.clientY,began:elapsed};
+ pad.classList.add('held');padMove(e)
+};
 pad.onpointermove=padMove;
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
- if(padId!==e.pointerId)return;release(0,padDir);padId=null;padDir=-1;pad.querySelectorAll('button').forEach(b=>b.classList.remove('pressed'))
+ if(e.pointerId!==padId)return;
+ const tap=e.type==='pointerup'&&!stickMoved&&origin&&elapsed-origin.began<.145;
+ if(stickMode==='stick'&&!tap){
+  const p=players[0];
+  queued[0]=null;
+  if(p.i!==p.to&&p.frac<.5&&walk(p.i)&&!p.stun&&!p.air){
+   [p.i,p.to]=[p.to,p.i];p.frac=1-p.frac;p.dir=(p.dir+2)%4
+  }
+ }
+ if(padDir>=0)release(0,padDir);
+ padId=null;padDir=-1;resetStick();pad.querySelectorAll('button').forEach(b=>b.classList.remove('pressed'))
 };
+pad.oncontextmenu=e=>e.preventDefault();
+function assistedTurn(p,d){
+ if(!corner)return d;
+ if(corner.d!==d||elapsed>corner.until||walk(neighbour(p.i,d))){corner=null;return d}
+ const f=corner.forward;corner=null;
+ return walk(neighbour(p.i,f))?f:d
+}
+
 $('drop').onpointerdown=e=>{e.preventDefault();drop(0)};
 $('drop').onclick=e=>{if(!e.detail)drop(0)};
 cv.onpointerdown=e=>{if(!canPlay()||swipe)return;cv.setPointerCapture(e.pointerId);swipe={id:e.pointerId,x:e.clientX,y:e.clientY,d:-1}};
@@ -360,12 +488,14 @@ function advance(p,d,speed,dt){
 }
 function playerMove(p,j,dt){
  p.shield=Math.max(0,p.shield-dt);
+ if(p.air||p.stun)return;
  const q=queued[j];let d=held[j].at(-1)??-1;
  if(q&&q.until>=elapsed)d=q.d;
  if(p.i!==p.to&&(p.dir+2)%4===d&&walk(p.i)){
   [p.i,p.to]=[p.to,p.i];p.frac=1-p.frac;p.dir=d;queued[j]=null
  }
  if(p.i===p.to){
+  if(!j)d=assistedTurn(p,d);
   if(!walk(neighbour(p.i,d)))d=held[j].slice().reverse().find(k=>walk(neighbour(p.i,k)))??-1;
   if(d>=0&&d===q?.d)queued[j]=null
  }
@@ -431,16 +561,17 @@ function update(dt){
  elapsed+=dt;
  if(tipTime>0&&(tipTime-=dt)<=0)refresh();
  for(const [i,v] of flames){if(v<=dt)flames.delete(i);else flames.set(i,v-dt)}
- players.forEach((p,j)=>playerMove(p,j,dt));for(let e of bugs)bugMove(e,dt);
+ tickPowers(dt);players.forEach((p,j)=>playerMove(p,j,dt));for(let e of bugs)if(!e.stun)bugMove(e,dt);
  for(const b of bombs)b.fuse-=dt;
- detonate();
+ detonate();checkPeels(dt);
  for(let e of bugs)if(flames.has(grid(e))){
   e.alive=false;total++;spark(grid(e),'#ffc8ff',9);chime('kill')
  }
  let old=bugs.length;bugs=bugs.filter(e=>e.alive);
  if(old!==bugs.length){tipTime=0;refresh();if(!bugs.length){chime('wish');say('夜蛾清空 · 去找星门',1.3)}}
  for(const p of players){
-  if(p.shield<=0&&(flames.has(grid(p))||bugs.some(e=>Math.hypot(p.x-e.x,p.y-e.y)<.655))){
+  if(!p.air&&p.shield<=0&&(flames.has(grid(p))||bugs.some(e=>!e.stun&&Math.hypot(p.x-e.x,p.y-e.y)<.655))){
+   if(p.bubble>0){p.bubble=0;p.shield=.95;spark(grid(p),'#b0f6ff',8);chime('up');if(!duel)hint('泡泡挡住了！快离开危险区。',1.6);continue}
    spark(grid(p),'#ff6699',10);p.hp--;p.shield=2.35;chime('leak');shake=.22;
    if(!p.hp)p.alive=false;
    else hint('受伤了！闪烁时暂时无敌。',1.9);
@@ -448,13 +579,13 @@ function update(dt){
   }
  }
  if(players.some(p=>!p.alive))return finish();
- if(!duel&&!bugs.length&&grid(players[0])===door&&cells[door]===0)return enterGate()
+ if(!duel&&!players[0].air&&!bugs.length&&grid(players[0])===door&&cells[door]===0)return enterGate()
 }
 
 
 $('share').onclick=()=>{
- const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom1';
- modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
+ const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom2';
+ modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
  const field=$('shareUrl'),btn=$('choices').lastChild;
  field.onclick=()=>field.select();
  btn.onclick=async()=>{
@@ -490,7 +621,138 @@ function chime(id){
  a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(f<300?.34:id==='kill'?.115:.084,now+.012);
  a.gain.exponentialRampToValueAtTime(.0001,now+len);o.connect(a);a.connect(mix);o.start();o.stop(now+len+.01)
 }
+const powers=[
+ {id:'peel',name:'香蕉皮',desc:'放在脚下，追兵滑倒后晕眩。'},
+ {id:'spring',name:'弹簧跳',desc:'向前跳两格，落在圆环处，可越墙。'},
+ {id:'bubble',name:'泡泡盾',desc:'4 秒内挡一次爆风或夜蛾。'},
+ {id:'remote',name:'遥控器',desc:'引爆自己的所有炸弹，先躲好！'}
+];
+const equipped=[[0],[0,0]],cooldown=7;
+let peels=[],skillPress=null;
+function resetPowers(){
+ peels=[];
+ players.forEach((p,j)=>Object.assign(p,{power:equipped[+duel][j],cd:0,bubble:0,stun:0,air:0,face:j?0:2}))
+}
+function selectPower(j,n){
+ const p=players[j];
+ p.power=equipped[+duel][j]=n;
+ skillHud();
+ if(!duel)hint(powers[n].name+' · '+powers[n].desc,2.8)
+}
+function powerMenu(){
+ if(!canPlay()||duel)return;
+ const current=players[0].power;
+ modal('选个小绝招','<div id="powerList">'+powers.map((a,n)=>'<button aria-pressed="'+(n===current)+'">'+svg(a.id)+'<span><b>'+a.name+'</b><small>'+a.desc+'</small></span></button>').join('')+'</div>轻点使用 · 四招共用 7 秒冷却',[['返回游戏']]);
+ $('powerList').querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
+  $('choices').lastChild.click();selectPower(0,n)
+ })
+}
+function skillHud(){
+ if($('controls').hidden!==duel){$('controls').hidden=duel;$('duelPowers').hidden=!duel}
+ players.forEach((p,j)=>{
+  const a=powers[p.power],time=Math.ceil(p.cd),el=duel?$('power'+j):$('skill');
+  const state=a.id+time;
+  if(el.dataset.state===state)return;
+  el.dataset.state=state;
+  el.classList.toggle('cooling',!!time);
+  el.innerHTML=svg(a.id)+'<span>'+a.name+'</span>'+(time?'<b>'+time+'s</b>':'');
+  el.setAttribute('aria-label',a.name+(time?' 冷却 '+time+' 秒':'')+'，长按换招')
+ })
+}
+function cancelSkillPress(){
+ if(skillPress)clearTimeout(skillPress.timer);
+ skillPress=null;$('skill').classList.remove('pressed')
+}
+const sk=$('skill');
+sk.oncontextmenu=e=>e.preventDefault();
+sk.onpointerdown=e=>{
+ if(e.button!==0||!canPlay()||skillPress)return;
+ e.preventDefault();sk.setPointerCapture(e.pointerId);sk.classList.add('pressed');
+ skillPress={id:e.pointerId,timer:setTimeout(powerMenu,410)}
+};
+sk.onpointerup=e=>{
+ if(skillPress?.id!==e.pointerId)return;
+ cancelSkillPress();cast(0)
+};
+sk.onlostpointercapture=sk.onpointercancel=e=>{if(skillPress?.id===e.pointerId)cancelSkillPress()};
+sk.onclick=e=>{if(!e.detail)cast(0)};
+$('swap').onclick=powerMenu;
+addEventListener('keydown',e=>{
+ if(!canPlay()||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const j=e.code==='Slash'||e.code==='ShiftRight'?1:0;
+ if(!players[j])return;
+ if(e.code==='KeyQ'||e.code==='Slash'){e.preventDefault();selectPower(j,(players[j].power+1)%powers.length)}
+ if(e.code==='KeyE'||e.code==='ShiftRight'){e.preventDefault();cast(j)}
+});
+function landing(p,j){
+ const d=held[j].at(-1)??p.face,n=neighbour(neighbour(grid(p),d),d);
+ return {n,d,valid:walk(n)&&!flames.has(n)&&![...players,...bugs].some(o=>o!==p&&grid(o)===n)}
+}
+function drawLanding(p,j){
+ if(p.power!==1||p.air||p.cd||p.stun)return;
+ const {n,d,valid}=landing(p,j);
+ if(n<0||!valid)return;
+ inCell(n,()=>{
+  const color=j?'#a86217':'#755184';
+  oval(0,0,22,10,'#fffcdf90','#fff9e1',6);
+  oval(0,0,22,10,'transparent',color,3);
+  c.translate(0,-13);c.rotate(d*Math.PI/2);
+  for(let k of [-1,1])line(0,-8,k*8,0,color,4)
+ })
+}
+function cast(j){
+ if(!canPlay())return;
+ const p=players[j],i=grid(p),a=powers[p.power];
+ const note=s=>{if(!duel)hint(s,1.8)};
+ if(p.stun||p.air)return;
+ if(p.cd>0)return note('再等 '+Math.ceil(p.cd)+' 秒就能用技能。');
+ if(a.id==='peel'){
+  if(flames.has(i)||peels.some(t=>t.i===i&&t.who!==j))return note('这里放不了，换一格试试。');
+  peels=peels.filter(t=>t.who!==j);peels.push({who:j,i,life:14});
+  note('香蕉皮放好了，引夜蛾踩上去！')
+ }else if(a.id==='spring'){
+  const {d,n,valid}=landing(p,j);
+  if(!valid)return note('朝空地起跳，前方第二格要能落脚。');
+  p.takeoff={x:p.x,y:p.y};p.air=.26;
+  Object.assign(p,at(n),{i:n,to:n,dir:d,frac:0});queued[j]=null;if(!j)corner=null
+ }else if(a.id==='bubble'){
+  p.bubble=4;note('泡泡盾 · 4 秒内挡一次伤害。')
+ }else{
+  const mine=bombs.filter(b=>b.who===j);
+  if(!mine.length)return note('先放一颗炸弹，再用遥控器。');
+  mine.forEach(b=>b.fuse=0)
+ }
+ p.cd=cooldown;start();chime('up');skillHud()
+}
+function tickPowers(dt){
+ for(const p of players){
+  for(const k of ['bubble','air','cd'])p[k]=Math.max(0,p[k]-dt)
+ }
+ for(const p of [...players,...bugs]){
+  if(!p.stun)continue;
+  p.stun=Math.max(0,p.stun-dt);
+  if(p.to!==p.i)advance(p,-1,7,dt)
+ }
+}
+function checkPeels(dt){
+ peels=peels.filter(t=>{
+  if((t.life-=dt)<=0||flames.has(t.i))return false;
+  const p=(duel?[players[1-t.who]]:bugs).find(o=>!o.air&&!o.stun&&Math.hypot(o.x-X(t.i),o.y-Y(t.i))<.67);
+  if(!p)return true;
+  const n=neighbour(t.i,p.dir);
+  Object.assign(p,at(t.i),{i:t.i,to:walk(n)?n:t.i,frac:0,stun:duel?.72:2.8});
+  spark(t.i,'#fff297',6);chime('plant');
+  if(!duel)hint('夜蛾滑倒了！趁现在放弹。',1.7);
+  return false
+ })
+}
+
 const icons={
+ peel:'<g stroke="#945622" stroke-width="1.2" fill="#ffd25d"><path d="M11 10Q9 17 1 16q2 7 11-1l1-4Z"/><path d="M10 11q5 11 13 5-7 0-9-6l1-6-3-1z"/><path fill="#fff193" d="M12 10Q6 16 7 22q6-1 7-9"/><path stroke-width="2.5" d="m12 3 3 1"/></g>',
+ spring:'<path d="M6 8q-3 1 6 2t0 4-1 4" stroke="#325e58" stroke-width="2.5"/><path d="M6 15q-4-2 7-3t4-4" stroke="#639580"/><rect x="3" y="3" width="18" height="5" rx="2" fill="#f2977b" stroke="#994938" stroke-width="1.4"/><rect x="4" y="17" width="16" height="4" rx="2" stroke="#31574b" fill="#80b599" stroke-width="1.5"/>',
+ bubble:'<circle cx="12" cy="12" r="10" fill="#abe8ed" stroke="#3a80a0" stroke-width="1.5"/><path d="M5 11Q6 6 10 5" stroke="white"/><path d="M13 19q5-1 6-6" stroke="#6893bf"/><path d="m14 6 1.3 3.6L19 11l-3.7 1.4L14 16l-1.4-3.6L9 11l3.6-1.4Z" stroke="none" fill="white"/>',
+ remote:'<g transform="rotate(18 12 12)"><path d="M9 8V2M13 3q3 .5 4 3" stroke="#3c5854"/><rect x="5" y="7" width="14" height="15" rx="4" fill="#486d61" stroke="#243f39" stroke-width="1.4"/><circle cx="12" cy="13" r="3.2" stroke="#fff4b6" stroke-width="1.2" fill="#ff785f"/><path stroke="#b8e7d3" d="M10 19h4"/></g>',
+
  bomb:'<path stroke="#88554b" stroke-width="2.4" d="M14 7q2-5 5-3"/><circle cx="10.5" cy="14" r="8.4" fill="#334946" stroke="#1e3737" stroke-width="1.2"/><path stroke="#cfdfcc" d="M5.8 13q.3-2.9 3-3.3"/><path fill="#ffd548" stroke="#ff954a" stroke-width="1" d="m19 1 1.2 2.3L23 4l-2 2 .3 2.7L19 7.5 16.5 9l.4-2.9-2-2 2.8-.5Z"/>',
  fire:'<path fill="#ff9653" stroke="#e66348" stroke-width="1.3" d="M12 1Q21 9 20 15a8 8 0 0 1-16-1Q4 9 8 6v5Q12 8 12 1Z"/><path fill="#ffed81" stroke="none" d="M13 10q8 10-1 11-7-1 1-11"/>',
  boot:'<path stroke="#457269" stroke-width="1.4" fill="#8dbeb0" d="M5 3h10v9q8 0 7 7v2H4z"/><path d="M4 18h17M7 7h5" stroke="#e9fbff"/>',
@@ -509,8 +771,10 @@ function refresh(){
  $('lives').innerHTML=duel?'紫星　'+win[0]+' ∶ '+win[1]+'　金星':[0,1,2].map(i=>svg('heart').replace('<svg',i>=p.hp?'<svg class="off"':'<svg')).join('');
  $('foe').hidden=duel;$('left').textContent=bugs.length;$('versus').lastElementChild.textContent=duel?'单人闯关':'双人对战';
  $('readout').hidden=duel;$('bombs').textContent=p.cap-bombs.filter(b=>b.who===0).length;$('range').textContent=p.range;$('speed').textContent=p.boots;
- $('keys').innerHTML=duel?'紫星　WASD 移动 · 空格放弹<br>金星　方向键移动 · 回车放弹':'方向键 / WASD 移动　 空格放弹';
- $('hint').textContent=duel?'同屏对战，先赢两局获胜！':tipTime>0?tip:!bugs.length?cells[door]===2?'夜蛾已清空，炸开带金色标记的饼干。':'星门开了！走进金色星门过关。':phase==='ready'&&level===0?'操控左上角的紫星，走到饼干旁放弹。':cells[door]===0?'星门已出现，击退剩余夜蛾就能过关。':['炸掉夜蛾，再从带金色标记的饼干下找到出口。','红色夜蛾跑得快，在它前面放弹。','蓝色夜蛾会追你，引它走进爆风。','用爆风点燃另一颗炸弹，打出连锁。','最后一关！消灭夜蛾，找到星门。'][level]
+ skillHud();
+ $('keys').hidden=duel;
+ $('keys').innerHTML='方向键 / WASD 移动　空格放弹<br>Q 换招　E 使用技能';
+ $('hint').textContent=duel?'先赢两局获胜 · 技能共用 7 秒冷却':tipTime>0?tip:!bugs.length?cells[door]===2?'夜蛾已清空，炸开带金色标记的饼干。':'星门开了！走进金色星门过关。':phase==='ready'&&level===0?'操控左上角的紫星，走到饼干旁放弹。':cells[door]===0?'星门已出现，击退剩余夜蛾就能过关。':['炸掉夜蛾，再从带金色标记的饼干下找到出口。','红色夜蛾跑得快，在它前面放弹。','蓝色夜蛾会追你，引它走进爆风。','用爆风点燃另一颗炸弹，打出连锁。','最后一关！消灭夜蛾，找到星门。'][level]
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function boom(){
@@ -624,8 +888,20 @@ function drawFire(i,v){
 }
 function drawActor(p,j){
  const bug=j===-1,walking=p.to!==p.i,hop=reduced?0:walking?Math.sin(p.anim*PI*2):Math.sin(clock*3+p.x);
- c.save();c.translate(p.x*80+40,p.y*80+40);
+ const flight=p.air?p.air/.26:0,arc=flight?Math.sin(PI*flight):0;
+ const x=flight?p.x+(p.takeoff.x-p.x)*flight:p.x,y=flight?p.y+(p.takeoff.y-p.y)*flight:p.y;
+ c.save();c.translate(x*80+40,y*80+40);
  shadow(bug?28:33,28);
+ if(flight&&!reduced){c.translate(0,-Math.min(36,y*80+5)*arc);c.scale(1+arc*.14,1+arc*.14)}
+ if(p.bubble>0){
+  oval(0,0,39,39,'#87e9fc55','#449dbc',5);
+  oval(0,0,37,37,'#e5fffe22','#eaffff',2);oval(-21,-23,6,4,'#fff');
+  c.beginPath();c.arc(0,0,39,-PI/2,PI*(p.bubble/2-.5));c.strokeStyle='#bbffff';c.lineWidth=4;c.stroke()
+ }
+ if(p.stun){
+  for(let k=0;k<3;k++){const a=k*2*PI/3+(reduced?0:clock*5);star(26*Math.cos(a),-24+7*Math.sin(a),8,'#ffdf56','#96611e')}
+  c.translate(0,7);c.rotate(reduced?.3:Math.min(1,p.stun)*.6*Math.sin(clock*11))
+ }
  if(!bug){
   if(phase==='ready'||p.shield>0){oval(0,0,38,37,'#fffb9d59','#fff4b6',3)}
   if(p.shield>0&&Math.sin(clock*25)<0)c.globalAlpha=.54
@@ -659,12 +935,17 @@ function draw(dt){
   });
   inCell(b.i,()=>drawBomb(b))
  }
+ players.forEach(drawLanding);
+ for(const t of peels)inCell(t.i,()=>{
+  shadow(24,21);c.globalAlpha=Math.min(1,t.life*2);c.drawImage(pickups.peel,-30,-30,60,60)
+ });
  for(const e of bugs)drawActor(e,-1);
  players.forEach((p,j)=>{if(p.alive)drawActor(p,j)});
  for(let b of bombs)if(players.some(p=>grid(p)===b.i))inCell(b.i,()=>{
   c.translate(21,18);c.scale(.62,.62);drawBomb(b)
  });
- if(phase==='ready'&&!duel){
+ for(const t of peels)if(players.some(p=>grid(p)===t.i))inCell(t.i,()=>c.drawImage(pickups.peel,-38,1,38,38));
+ if(phase==='ready'&&!duel&&players[0].power!==1){
   c.save();c.translate(89+(reduced?0:4*Math.cos(clock*4)),40);
   for(let j=0;j<2;j++){let x=j*13;
    for(let k of [-1,1]){line(x,11*k,x+10,0,'#fff8dc',10);line(x,11*k,x+10,0,'#935d40',5)}
@@ -681,7 +962,7 @@ function frame(now){
  clock+=dt;shake-=dt;
  if(msgLeft>0&&(msgLeft-=dt)<=0)$('toast').style.opacity=0;
  let time=dt;while(time>0){let h=Math.min(time,1/90);update(h);time-=h}
- draw(dt);requestAnimationFrame(frame)
+ skillHud();draw(dt);requestAnimationFrame(frame)
 }
 const stars=[];
 function prepareStars(){
