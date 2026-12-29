@@ -104,7 +104,8 @@ button:focus-visible{outline-color:#35766a}button:active,button.pressed{box-shad
 .paper{background:linear-gradient(145deg,#fffef8,#f9f6ed);border-color:#fffef7;box-shadow:0 4px #c8c3af,0 12px 22px #26423618}
 #num{background:linear-gradient(#406a5c,#254e43);color:#fff8d9;box-shadow:0 2px #14392f,inset 0 1px 1px #699480;font-family:Georgia,serif}
 #lives svg{fill:#de7562;stroke:#b55245;filter:drop-shadow(0 2px 1px #7e342418)}
-#lives .off{fill:#e6e4d9;stroke:#cecaba}
+#lives svg path{fill:inherit;stroke:inherit}
+#lives .off{fill:none;stroke:#a7afa4;stroke-width:1.9;filter:none}
 .stat{background:#eaece0;color:#2d5046}
 #say,#tips{border-color:var(--line)}#say{color:#344f44}
 #keys,.sample{color:#4c665a}
@@ -273,6 +274,7 @@ function say(text,time=1.2){$('toast').textContent=text;$('toast').style.opacity
 function hint(text,time=3){tip=text;tipTime=time;refresh()}
 function resetInput(){
  resetStick();
+ if(players[0])players[0].warpTime=0;
  held[0].length=held[1].length=0;queued[0]=queued[1]=null;padId=swipe=null;padDir=-1;
  document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))
 }
@@ -291,7 +293,7 @@ function pause(){
 }
 function confirmReset(){modal('从第一关开始？','当前闯关进度会重置。',[['返回'],['重新开始',startOver]])}
 function help(){
- modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。双方都能迎着炸弹走来踢弹。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机左手点「放弹」，右手'+(stickMode==='stick'?'拖动摇杆移动。':'轻点方向键走一格，按住直走，滑到另一键转弯。')+'</p><p>捡金靴后迎着炸弹走即可踢飞，撞到夜蛾立即爆炸。石墙挡火，饼干可炸，爆风能引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>红线是夜蛾的冲锋路线。冰面会打滑，紫门可传送，红桶会连爆。走进星门自动过关并保存。金币可在顶部衣橱兑换皮肤。</p>',[['知道了']])
+ modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。双方都能迎着炸弹走来踢弹。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机左手点「放弹」，右手'+(stickMode==='stick'?'拖动摇杆移动。':'轻点方向键走一格，按住直走，滑到另一键转弯。')+'</p><p>捡金靴后迎着炸弹走即可踢飞，撞到夜蛾立即爆炸。石墙挡火，饼干可炸，爆风能引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>红线是夜蛾的冲锋路线。冰面会打滑，直走可穿过紫门，松开方向停 0.4 秒传送，红桶会连爆。走进星门自动过关并保存。金币可在顶部衣橱兑换皮肤。</p>',[['知道了']])
 }
 $('pause').onclick=pause;$('help').onclick=help;
 $('versus').onclick=()=>duel?modal('返回单人闯关？','会保留之前的单人进度。',[['继续对战'],['返回闯关',resumeSolo]]):modal('双人对战 · 共用键盘','<p>紫星用 WASD 移动，空格放弹。<br>金星用方向键移动，回车放弹。</p><p>先赢两局获胜。单人进度保留到本关开头。</p>',[['返回'],['开始对战',versus]]);
@@ -498,12 +500,13 @@ function playerMove(p,j,dt){
   if(!walk(neighbour(p.i,d)))d=held[j].slice().reverse().find(k=>walk(neighbour(p.i,k)))??-1;
   if(d>=0&&d===q?.d)queued[j]=null
  }
+ if(p.i!==p.to||d>=0||held[j].length)p.warpTime=0;
  const moving=p.i!==p.to;
  advance(p,d,p.slide>=0?7.1:4.8+.46*(p.boots-1),dt);
  if(p.i===p.to){
   if(moving&&ice.has(p.i)&&walk(neighbour(p.i,p.dir))){p.slide=p.dir;queued[j]=null;if(!j)corner=null}
   else p.slide=-1;
-  tileEffects(p)
+  tileEffects(p,dt)
  }
  let i=grid(p);
  if(drops[i]&&!flames.has(i)){
@@ -579,7 +582,7 @@ function update(dt){
   if(p.shield<=0&&(flames.has(grid(p))||bugs.some(e=>!e.stun&&Math.hypot(p.x-e.x,p.y-e.y)<(e.boss?.82:.655)))){
    spark(grid(p),'#ff6699',10);p.hp--;p.shield=2;chime('leak');shake=.22;
    if(!p.hp)p.alive=false;
-   else hint('受伤了！闪烁时暂时无敌。',1.9);
+   else hint('受伤了！还剩 '+p.hp+' 颗心，闪烁时无敌。',1.9);
    refresh()
   }
  }
@@ -589,8 +592,8 @@ function update(dt){
 
 
 $('share').onclick=()=>{
- const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom6';
- modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsCAIAAACfSAk3AAAIdUlEQVR42u3cvZFTQRCF0StKQZAFHvnbeGRBFg8fS8bQ291zTgC770f6akrGfT3PEwBm+uYRAIg4ACIOgIgDiDgAIg6AiAMg4gAiDoCIAyDiACIOgIgDIOIAiDiAiAMg4gCIOAAiDiDiAIg4ACIOIOIAiDgAIg6AiAOIOAAiDoCIAyDiACIOgIgDIOIAIg6AiAMg4gCIOICIAyDiAIg4gIgDIOIAiDgAIg4g4gCIOAAiDsC/3t0u6PvPH9e+jD+/fh95Pp/8nYnv4tTzmfi/Tr2vrZ+Nbp9DJ3EARBxAxAEQcQBEHAARBxBxAEQcABEHEHEARByAXLmdkoHbBWm2NXFqQ2Pifki3Z3jzDonvqZM4ACIOIOIAiDgAIg6AiAOIOAAiDoCIA4g4ACIOQGynpPsGQuVGROVex6l9la17Jp6h76mTOAAiDiDiAIg4ACIOgIgDiDgAIg6AiAMg4gAiDkBsp5COWxOn/tcnmxWnNj26XXPlfW3dBsFJHEDEARBxAEQcABEHEHEARBwAEQcQcQBEHAARByC2U1aws9FnX2Xr88FJHAARB0DEAUQcABEHQMQBEHEAEQdAxAEQcQARByC2U2Ijoq9T+yGnnnPl+6rcV5n4fHxPncQBEHEARBxAxAEQcQBEHAARBxBxAEQcABEHEHEAYjsl3Xc/tt77qW2Qm/9OCjdYtj6fm7+nTuIAiDiAiAMg4gCIOAAiDiDiAIg4ACIOIOIAiDgAuXI75dRuA7PcvGeSgZtCvqdO4gCIOICIAyDiAIg4ACIOIOIAiDgAIg6AiAOIOACxnZKv3LVI4RZHCjcrum16THzvle+08n1VPp/Ka+7WBCdxAEQcQMQBEHEARBwAEQcQcQBEHAARBxBxAEQcgFy5nXJql2DilkLlXke399XterptsEzc/Zi4CeMkDoCIAyDiACIOgIgDIOIAiDiAiAMg4gCIOICIAxDbKZmxEbF1R8I1z/psVN575fdr4vU4iQMg4gCIOICIAyDiAIg4ACIOIOIAiDgAIg4g4gDEdkpsIPyvLY5u9155PTdvuVRujPi+O4kDIOIAiDiAiAMg4gCIOAAiDiDiAIg4ACIOIOIAxHZKvnKLo9vWxMTti1O7Flv3THLx7tDELaCJ79RJHCB+TgFAxAEQcQBEHEDEARBxAEQcQMQBEHEARByATNpOSbMNBBsss7ZKtv6vid+vbp/5re/LSRwgfk4BQMQBEHEAEQdAxAEQcQBEHEDEARBxAEQc4F6v53lW3tipvYUc2ojotulReV9Zug3S7d4n7uFs3TNxEgdAxAFEHAARB0DEARBxABEHQMQBEHEAEQdAxAEo8c7FuyiVGxqV+w/dNk+6bXpk6S5Kt2vu9i62brA4iQOIOAAiDoCIA4g4ACIOgIgDIOIAIg6AiAMg4gCxnRK7KHftP5za4uj2nLfuY0w0ce/FSRwAEQdAxAFEHAARB0DEARBxABEHQMQBEHEAEQcgtlMyY2/h1DZI5d+ZeM25eJ/n5ufcrRuVTXASB0DEAUQcABEHQMQBEHEAEQdAxAEQcQARB0DEASjxep4nG7cvKrcUMnA3ptv1TLz3rVsu/peTOAAiDoCIA4g4ACIOgIgDIOIAIg6AiAMg4gAiDsAQ7wzcRZlo4iZDt3dRuYdTucXRbTfm5u2dyl0mJ3EARBxAxAEQcQBEHEDEARBxAEQcABEHEHEARByArNtOycBtkG4bEd5XbIMM+Yx1242Z+P1yEgeIn1MAEHEARBxAxAEQcQBEHAARBxBxAEQcABEHiO2USbrtLXzyvyo3GSZeT7fti0+uudtztsGy77vjJA4QP6cAIOIAiDgAIg4g4gCIOAAiDiDiAIg4ACIOQCZtp3TbWzi1pdDt76TZjsTELZeJ11x575WbOd02fJzEARBxABEHQMQBEHEARBxAxAEQcQBEHEDEARBxAHLldkqWbnpU7mxk4I5N5aZH5e7Hqc/q1s/P1j0TJ3EARBxAxAEQcQBEHAARBxBxAEQcABEHEHEARByAXLmdcmpronJfpdv+Q+UOycT/tfUzZqvkzufjJA4QP6cAIOIAiDiAiAMg4gCIOAAiDiDiAIg4ACIOcK/X8zyewiCVex3drqdypyVLN2oqn8/Ed+okDoCIAyDiACIOgIgDIOIAiDiAiAMg4gCIOICIAzDKOwO3Qba6efPkk/91amOk2w7JqedTeV+Vn5+bd1GcxAFEHAARB0DEARBxABEHQMQBEHEAEQdAxAEQcQAyajslS7cUbt616LaH022jxnew5hlu3WBxEgcQcQBEHAARBxBxAEQcABEHQMQBRBwAEQdAxAFiO2Wdys2Kyk2GrfsPN+/PTLz3NNtp+eSat26wOIkDxM8pAIg4ACIOIOIAiDgAIg6AiAOIOAAiDoCIA8R2CrlqP+TUHsXWvZdT11z5nLvd+6n9mcodm27vwkkcIH5OAUDEARBxAEQcQMQBEHEARBxAxAEQcQBEHIDYTiHN9ygq91UmbsLYGKm594k7P07iAPFzCgAiDoCIA4g4ACIOgIgDIOIAIg6AiAMg4gCxnbLNxA2Eyg2NDNxgqbz3yq2SibsxEz8/E6/HSRwgfk4BQMQBEHEARBxAxAEQcQBEHEDEARBxAEQcgGzbTum2/7B1a2LizoZ3mlG7H5/ce+UezsTNJSdxgPg5BQARB0DEAUQcABEHQMQBEHEAEQdAxAEQcYB7vZ7n8RQAnMQBEHEARBxAxAEQcQBEHAARBxBxAEQcABEHEHEARBwAEQdAxAFEHAARB0DEARBxABEHQMQBEHEAEQdAxAEQcQBEHEDEARBxAEQcABEHEHEARBwAEQcQcQBEHAARB0DEAUQcABEHQMQBRBwAEQdAxAEQcQARB0DEARBxAEQcYIu/jOrdMWyYupcAAAAASUVORK5CYII="><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
+ const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom7';
+ modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
  const field=$('shareUrl'),btn=$('choices').lastChild;
  field.onclick=()=>field.select();
  btn.onclick=async()=>{
@@ -692,7 +695,7 @@ const rooms=[
 const brief=[
  '先捡右侧金靴，再迎着炸弹走就能踢飞它。',
  '冰面会滑到尽头，离开冰面后才能转弯。',
- '紫色传送门能抄近路，夜蛾也能穿过。',
+ '紫门上松开方向停 0.4 秒传送，直走可穿过。',
  '红桶会连环爆炸，放弹后躲到石墙后。',
  '蛾王要炸三次。引它冲向炸弹再侧身躲开。'
 ];
@@ -730,18 +733,26 @@ function roomHint(){
  if(!level&&players[0].kick)return '面对炸弹往前走，踢向夜蛾。小心爆风！';
  return brief[level]
 }
-function tileEffects(p){
- const i=p.i;
+const warpDelay=.4;
+function tileEffects(p,dt=0){
+ const i=p.i,hero=p===players[0];
  if(i!==p.to)return;
  if(p.warped!==i)p.warped=null;
- if(portals.has(i)&&p.warped!==i){
-  const dest=portals.get(i);
-  if(walk(dest)){
-   Object.assign(p,at(dest),{i:dest,to:dest,warped:dest,frac:0});
-   spark(i,'#dac4ff',4);spark(dest,'#f4ddff',5);
-   if(p===players[0]){corner=null;chime('up')}
+ if(!portals.has(i)||p.warped===i){p.warpTime=0;return}
+ const dest=portals.get(i);
+ if(hero){
+  if(held[0].length||bombs.some(b=>b.i===i)){p.warpTime=0;return}
+  p.warpTime=(p.warpTime||0)+dt;
+  if(p.warpTime+1e-8<warpDelay)return;
+  p.warpTime=0;
+  if(!walk(dest)||flames.has(dest)||bugs.some(e=>grid(e)===dest)){
+   p.warped=i;hint('出口有危险，离开紫门后可再试。',1.5);return
   }
  }
+ if(!walk(dest))return;
+ Object.assign(p,at(dest),{i:dest,to:dest,warped:dest,frac:0});
+ spark(i,'#dac4ff',4);spark(dest,'#f4ddff',5);
+ if(hero){corner=null;queued[0]=null;chime('up')}
 }
 function rollOne(b,d){
  const n=neighbour(b.i,d);
@@ -1046,6 +1057,8 @@ function refresh(){
  $('num').textContent=duel?'VS':'0'+(level+1);
  $('name').innerHTML=duel?'双人对战':names[level]+'<span class="extra" style="font-size:12px;margin-left:7px;font-weight:600;color:#788579">共 5 关</span>';
  $('lives').innerHTML=duel?'紫星　'+win[0]+' ∶ '+win[1]+'　金星':[0,1,2].map(i=>svg('heart').replace('<svg',i>=p.hp?'<svg class="off"':'<svg')).join('');
+ if(duel)$('lives').removeAttribute('aria-label');
+ else $('lives').setAttribute('aria-label','生命值 '+p.hp+' / 3');
  $('foe').hidden=duel;$('left').textContent=bugs.length;$('versus').lastElementChild.textContent=duel?'单人闯关':'双人对战';
  $('readout').hidden=duel;$('bombs').textContent=p.cap-bombs.filter(b=>b.who===0).length;$('range').textContent=p.range;$('speed').textContent=p.boots;
  $('controls').hidden=duel;
@@ -1194,6 +1207,11 @@ function draw(dt){
  for(const b of bombs)drawRolling(b);
  for(const e of bugs)drawActor(e,-1);
  players.forEach((p,j)=>{if(p.alive)drawActor(p,j)});
+ const hero=players[0];
+ if(hero.warpTime>0&&hero.i===hero.to)inCell(hero.i,()=>{
+  c.beginPath();c.arc(0,0,37,-PI/2,PI*1.5);c.lineWidth=7;c.strokeStyle='#594176';c.stroke();
+  c.beginPath();c.arc(0,0,37,-PI/2,PI*(2*hero.warpTime/warpDelay-.5));c.lineWidth=5;c.strokeStyle='#fff4a6';c.stroke()
+ });
  for(let b of bombs)if(players.some(p=>grid(p)===b.i))inCell(b.i,()=>{
   c.translate(21,18);c.scale(.62,.62);drawBomb(b)
  });
