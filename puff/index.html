@@ -273,7 +273,7 @@ function pause(){
 }
 function confirmReset(){modal('从第一关开始？','当前闯关进度会重置。',[['返回'],['重新开始',startOver]])}
 function help(){
- modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机右手拖动摇杆或按方向键移动，左手点「放弹」。</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>走进星门自动进入下一关并保存。新关等你移动或放弹再开始。</p>',[['知道了']])
+ modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机左手点「放弹」，右手'+(stickMode==='stick'?'拖动摇杆移动。':'轻点方向键走一格，按住直走，滑到另一键转弯。')+'</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>走进星门自动进入下一关并保存。新关等你移动或放弹再开始。</p>',[['知道了']])
 }
 $('pause').onclick=pause;$('help').onclick=help;
 $('versus').onclick=()=>duel?modal('返回单人闯关？','会保留之前的单人进度。',[['继续对战'],['返回闯关',resumeSolo]]):modal('双人对战 · 共用键盘','<p>紫星用 WASD 移动，空格放弹。<br>金星用方向键移动，回车放弹。</p><p>先赢两局获胜。单人进度保留到本关开头。</p>',[['返回'],['开始对战',versus]]);
@@ -347,7 +347,7 @@ for(let d=0;d<4;d++){
  b.innerHTML='<svg style="transform:rotate('+90*d+'deg)" viewBox="0 0 24 24"><path d="M10 4Q12 1 14 4L23 17Q24 20 21 20H3Q0 20 1 17Z"/></svg>';pad.append(b)
 }
 // One thumb sets the heading. The game still moves between cell centres.
-const stickPref='starplush-puff-control-v1';
+const stickPref='starplush-puff-control-v2';
 let stickMode,origin=null,corner=null,stickMoved=false;
 try{stickMode=localStorage.getItem(stickPref)}catch{}
 function setControl(mode){
@@ -372,7 +372,7 @@ function controlHelp(){
  $('choices').prepend(button)
 }
 $('help').onclick=controlHelp;
-setControl(stickMode||((matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0)?'stick':'buttons'));
+setControl(stickMode==='stick'?'stick':'buttons');
 function steer(d){
  if(d===padDir)return;
  const p=players[0],last=padDir;
@@ -393,16 +393,22 @@ function steer(d){
 function padMove(e){
  if(e.pointerId!==padId||!origin)return;
  let x=e.clientX-origin.x,y=e.clientY-origin.y;
- let r=Math.hypot(x,y),limit=origin.size*.26;
- if(stickMode==='stick'){
-  const k=Math.min(1,limit/(r||1));
-  pad.style.setProperty('--kx',((origin.ox+x*k).toFixed(1))+'px');
-  pad.style.setProperty('--ky',((origin.oy+y*k).toFixed(1))+'px');
-  if(e.type==='pointermove'&&Math.hypot(e.clientX-origin.startX,e.clientY-origin.startY)>6)stickMoved=true
+ if(stickMode==='buttons'){
+  // Keep the held direction through gaps. Only another arrow can change it.
+  const edge=origin.size/2,mid=origin.size/6;
+  if(Math.abs(x)>edge||Math.abs(y)>edge)return;
+  if(Math.abs(x)<mid&&Math.abs(y)>=mid)steer(y>0?2:0);
+  else if(Math.abs(y)<mid&&Math.abs(x)>=mid)steer(x>0?1:3);
+  return
  }
+ const r=Math.hypot(x,y),limit=origin.size*.26;
+ const k=Math.min(1,limit/(r||1));
+ pad.style.setProperty('--kx',((origin.ox+x*k).toFixed(1))+'px');
+ pad.style.setProperty('--ky',((origin.oy+y*k).toFixed(1))+'px');
+ if(e.type==='pointermove'&&Math.hypot(e.clientX-origin.startX,e.clientY-origin.startY)>6)stickMoved=true;
  if(r<origin.size*(padDir>=0?.064:.095)){steer(-1);return}
  let axis=Math.abs(x)>Math.abs(y)?1:0;
- if(stickMode==='stick'&&padDir>=0&&Math.max(Math.abs(x),Math.abs(y))<1.21*Math.min(Math.abs(x),Math.abs(y)))axis=padDir%2;
+ if(padDir>=0&&Math.max(Math.abs(x),Math.abs(y))<1.21*Math.min(Math.abs(x),Math.abs(y)))axis=padDir%2;
  steer(axis?(x>0?1:3):(y>0?2:0))
 }
 pad.onpointerdown=e=>{
@@ -418,9 +424,9 @@ pad.onpointermove=padMove;
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
  if(e.pointerId!==padId)return;
  const tap=e.type==='pointerup'&&!stickMoved&&origin&&elapsed-origin.began<.145;
+ if(!tap)queued[0]=null;
  if(stickMode==='stick'&&!tap){
   const p=players[0];
-  queued[0]=null;
   if(p.i!==p.to&&p.frac<.5&&walk(p.i)){
    [p.i,p.to]=[p.to,p.i];p.frac=1-p.frac;p.dir=(p.dir+2)%4
   }
@@ -553,8 +559,8 @@ function update(dt){
 
 
 $('share').onclick=()=>{
- const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom3';
- modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
+ const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom4';
+ modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
  const field=$('shareUrl'),btn=$('choices').lastChild;
  field.onclick=()=>field.select();
  btn.onclick=async()=>{
