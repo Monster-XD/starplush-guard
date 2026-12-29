@@ -163,10 +163,48 @@ h1{letter-spacing:.01em;font-variant-ligatures:none}
 }
 @media(pointer:coarse) and (max-height:515px){#versus,#keys{display:none}#share{margin-left:auto}#sound{margin-left:0}}
 
+#closet{border-radius:20px;gap:5px;padding:0 12px;font-size:14px;background:linear-gradient(#fff7d8,#f6e7bf);color:#724b23;margin-left:auto;white-space:nowrap;min-width:max-content}
+#closet svg{width:21px;height:21px;stroke:none}
+#closet:not([hidden])+#versus,header #share,header #sound{margin-left:0}
+#closet span{font-size:13px;border-left:1px solid #ddc699;padding-left:7px}
+.dialog:has(#closetView){width:min(466px,96vw);padding:21px 17px;gap:12px;max-height:93svh}
+.dialog:has(#closetView) .mascot{display:none}
+.dialog:has(#closetView) #body{width:100%}
+#tryOn{display:flex;justify-content:center;align-items:center;gap:20px;padding:10px;border-radius:18px;background:linear-gradient(125deg,var(--tile),#fff8df)}
+#tryOn canvas{width:min(27vw,125px,21svh);aspect-ratio:1;filter:drop-shadow(0 6px 3px #62392527)}
+#tryOn div{text-align:left}
+#tryOn strong{font-size:21px}#tryOn b{color:#a26727;font-size:18px}
+#rack{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:15px 0}
+#rack button{display:flex;flex-direction:column;padding:8px 0 6px;gap:2px;background:var(--tile);box-shadow:0 2px #26392a20;min-width:0;font-size:clamp(11px,3.1vw,13px);letter-spacing:-.2px;border-radius:12px;touch-action:manipulation}
+#rack button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #36775d,0 3px #36775d22}
+#rack canvas{width:86%;height:auto;max-width:68px}
+#rack small{font-size:11px;color:#71522c}
+#closetView p{font-size:13px;font-weight:700}#closetView>small{color:#617367}
+.dialog:has(#closetView) #choices{margin:0}
+.dialog:has(#closetView) #choices .yes{flex:1.65}
+#choices .yes:disabled{background:#e4e6dd;color:#747d72;box-shadow:none;cursor:default}
+@media(max-width:520px){header .logo{display:none}#closet{padding:0 7px;font-size:12px;gap:3px}#closet span{font-size:11px;padding-left:4px}#closet svg{width:17px}h1{font-size:17px}header{gap:4px}header button{min-width:30px;height:30px}}
+@media(max-width:365px),(max-height:520px),(pointer:fine) and (max-width:430px){#closet span{display:none}#closet{gap:2px;padding:0 5px}h1{font-size:15px}header{gap:3px}}
+@media(max-height:520px){header h1{font-size:14px}#closet{font-size:11px}#closet svg{width:15px}header button{height:27px;min-width:27px}#versus{min-width:27px}.dialog:has(#closetView){padding:10px 16px;gap:6px}#rack{margin:7px 0}#rack canvas{max-width:42px}#tryOn{padding:3px}#tryOn canvas{width:55px}#tryOn strong{font-size:15px}.dialog:has(#closetView) h2{font-size:17px}}
+@media(max-height:520px) and (max-width:760px){header h1{font-size:12px}header button{height:24px;min-width:24px}}
+@media(pointer:fine) and (max-width:360px){header h1{font-size:13px}header button,#versus{min-width:26px;height:26px}}
+@media(max-width:760px){#say p{font-size:clamp(11px,3.2vw,13px)}}
+
+@media(max-width:760px) and (orientation:landscape) and (max-height:520px){
+ #app{width:min(100vw,calc(100svh + 269px));grid-template-columns:minmax(0,1fr) 263px;gap:5px 8px}
+ #cabinet{align-self:center}
+ header{gap:3px}
+ #hud{padding-inline:4px}
+ #lives svg{width:14px;height:14px}
+ #say p{font-size:11px}
+ #controls{justify-content:space-around}
+}
+
 </style></head>
 <body>
 <main id="app">
 <header><canvas class="logo mascot" width="160" height="160" aria-hidden="true"></canvas><h1>boom沙卡拉卡</h1>
+<button id="closet" title="金币兑换皮肤"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c78733"/><circle cx="12" cy="11" r="10" fill="#ffcf59" stroke="#efb845"/><path d="M12 4l2.1 4.4 5 .7-3.6 3.5.8 4.9-4.3-2.3-4.3 2.3.8-4.9L5 9.1l4.9-.7Z" fill="#fff8cb" stroke="#df9c32" stroke-width="1"/></svg><b id="balance">0</b><span>衣橱</span></button>
 <button id="versus" title="同键盘双人对战"><svg viewBox="0 0 24 24"><path d="M3 3l5 1 12 15M21 3l-5 1L4 19M13 18l6-6M5 12l6 6"/></svg><span>双人对战</span></button>
 <button id="share" aria-label="分享游戏" title="分享游戏"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg></button>
 <button id="sound"></button><button id="help" aria-label="玩法说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.01"/></svg></button>
@@ -212,40 +250,24 @@ function resumeSolo(){
 }
 function versus(){duel=true;win=[0,0];begin()}
 function lay(){
- const exits=[98,86,112,10,110];door=duel?-1:exits[level];cells=Array(121).fill(0);loot={};drops={};
- const hard=[];
- for(let y=1;y<11;y+=2)for(let x=1;x<11;x+=2)hard.push(index(x,y));
- if(!duel){
-  for(let p of [[36,40,80,84],[14,18,102,106],[12,56,64,108],[34,38,82,86],[16,56,64,104]][level]){
-   if(hard.includes(p))hard.splice(hard.indexOf(p),1)
-  }
- }
- for(const i of hard)cells[i]=1;
- const spawns=duel?[]:[[7,76,114],[8,68,98,115],[7,44,76,90,116],[8,46,54,80,99,118],[6,44,32,64,88,102,119]][level];
- const safety=new Set([0,1,2,11,22]);
- if(duel)for(let v of [...safety])safety.add(120-v);
- for(const n of spawns){cells[n]=0;
-  safety.add(n);
-  let available=mixUp(dx.map((_,d)=>neighbour(n,d))).filter(i=>i>=0&&!cells[i]&&i!==door&&i!==3&&i!==33);
-  available.slice(0,2).forEach(i=>safety.add(i))
- }
- const blocked=duel?[3,33,117,87]:[3,33,door];
- for(let i of blocked)cells[i]=2;
- const options=mixUp(cells.map((_,i)=>i).filter(i=>!cells[i]&&!safety.has(i)&&(!duel||i<60)));
- for(const i of options.slice(0,duel?16:[23,27,29,32,34][level])){cells[i]=2;if(duel)cells[120-i]=2}
- loot[3]='bomb';loot[33]='fire';
- if(duel){loot[117]='bomb';loot[87]='fire'}
- const boxes=mixUp(cells.map((v,i)=>v===2&&!blocked.includes(i)?i:-1).filter(i=>i>=0&&(!duel||i<60)));
- const prize=duel?['boot','fire','bomb','boot']:['boot','fire','bomb','boot','heart','fire','bomb','heart'];
- prize.forEach((t,k)=>{loot[boxes[k]]=t;if(duel)loot[120-boxes[k]]=t});
- bugs=spawns.map((n,j)=>({...actor(n),dir:Math.floor(rand()*4),kind:j===spawns.length-1&&level>=2?2:j%3===1&&level>0?1:0}))
+ loadRoom();
+ if(!duel)return;
+ door=-1;cells=Array(121).fill(0);bugs=[];loot={};drops={};
+ for(let y=1;y<11;y+=2)for(let x=1;x<11;x+=2)cells[index(x,y)]=1;
+ const safe=[0,1,2,11,22],blocked=[3,33,117,87];
+ for(const i of blocked)cells[i]=2;
+ const options=mixUp(cells.map((v,i)=>!v&&i<60&&!safe.includes(i)?i:-1).filter(i=>i>=0));
+ for(const i of options.slice(0,16))cells[i]=cells[120-i]=2;
+ loot[3]=loot[117]='bomb';loot[33]=loot[87]='fire';
+ const boxes=mixUp(options.slice(0,16).sort((a,b)=>a-b));
+ ['boot','fire','bomb','boot'].forEach((t,k)=>{loot[boxes[k]]=loot[120-boxes[k]]=t})
 }
 function begin(){
  resetInput();bombs=[];flames.clear();fx=[];phase='ready';elapsed=shake=timer=tipTime=msgLeft=chain=0;$('toast').style.opacity=0;
  level=duel?0:entry.level;total=duel?0:entry.total;
  seed=duel?29082+win[0]+win[1]*3:3407+level*125;
  players=duel?[avatar(0,{hp:1,cap:2}),avatar(120,{hp:1,cap:2})]:[avatar(0,entry.stats)];
- lay();refresh();paintBoard()
+ lay();mascotArt();refresh();paintBoard()
 }
 function say(text,time=1.2){$('toast').textContent=text;$('toast').style.opacity=1;msgLeft=time}
 function hint(text,time=3){tip=text;tipTime=time;refresh()}
@@ -269,7 +291,7 @@ function pause(){
 }
 function confirmReset(){modal('从第一关开始？','当前闯关进度会重置。',[['返回'],['重新开始',startOver]])}
 function help(){
- modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机左手点「放弹」，右手'+(stickMode==='stick'?'拖动摇杆移动。':'轻点方向键走一格，按住直走，滑到另一键转弯。')+'</p><p>炸弹约 2 秒后向四面爆开。躲到拐角后面！石墙挡火，饼干可以炸碎，爆风会引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>走进星门自动进入下一关并保存。新关等你移动或放弹再开始。</p>',[['知道了']])
+ modal(duel?'同键盘双人对战':'星星的爆破手册',duel?'<p>紫星用 WASD 移动，空格放弹。金星用方向键移动，回车放弹。</p><p>炸开饼干，拾取道具。双方都能迎着炸弹走来踢弹。两边各一颗心，先赢两局获胜。双方同时被炸算平局。</p>':'<p>方向键或 WASD 移动，空格放弹。手机左手点「放弹」，右手'+(stickMode==='stick'?'拖动摇杆移动。':'轻点方向键走一格，按住直走，滑到另一键转弯。')+'</p><p>捡金靴后迎着炸弹走即可踢飞，撞到夜蛾立即爆炸。石墙挡火，饼干可炸，爆风能引爆其他炸弹。</p><p>拾取道具，增加炸弹、射程或移速。避开夜蛾，把它们全部炸掉，再炸开带金色标记的饼干、走进星门。</p><p>红线是夜蛾的冲锋路线。冰面会打滑，紫门可传送，红桶会连爆。走进星门自动过关并保存。金币可在顶部衣橱兑换皮肤。</p>',[['知道了']])
 }
 $('pause').onclick=pause;$('help').onclick=help;
 $('versus').onclick=()=>duel?modal('返回单人闯关？','会保留之前的单人进度。',[['继续对战'],['返回闯关',resumeSolo]]):modal('双人对战 · 共用键盘','<p>紫星用 WASD 移动，空格放弹。<br>金星用方向键移动，回车放弹。</p><p>先赢两局获胜。单人进度保留到本关开头。</p>',[['返回'],['开始对战',versus]]);
@@ -284,22 +306,24 @@ function conclude(){
   const end=Math.max(...win)===2;
   modal(winner<0?'同时出局 · 平局':(winner?'金星':'紫星')+(end?'赢得对战！':'赢下这局！'),'紫星　'+win[0]+' ∶ '+win[1]+'　金星',[['单人闯关',resumeSolo],[end?'再来一场':'下一局',end?versus:begin]]);return
  }
- if(!alive.length){modal('星星需要休息了','第 '+(level+1)+' 关 · '+names[level]+'<br>在路口放弹，绕到石墙后躲开爆风。',[['从头开始',startOver],['重试本关',begin]]);return}
+ if(!alive.length){modal('星星需要休息了','第 '+(level+1)+' 关 · '+names[level]+'<br>本关已获得 '+stageGold+' 金币，重试也会保留。',[['从头开始',startOver],['重试本关',begin]]);return}
  chime('wish');
  if(level===4){
   try{localStorage.removeItem(key)}catch{}
-  modal('五关全通！','共击退 '+total+' 只夜蛾。<br>星星带着 '+players[0].hp+' 颗心平安回家了。',[['再玩一次',startOver]]);return
+  modal('五关全通！','共击退 '+total+' 只夜蛾。<br>星星带着 '+players[0].hp+' 颗心平安回家了。<br>通关 +10 · 现有 '+vault.gold+' 金币，可在衣橱兑换皮肤。',[['再玩一次',startOver]]);return
  }
 }
 function enterGate(){
  // Damage and defeat have already resolved. A surviving player may pass even during a blast.
+ earn(10);const gained=stageGold;
  if(level===names.length-1)return finish();
  const {cap,range,boots,hp}=players[0];
  entry={level:level+1,total,stats:{cap,range,boots,hp:Math.min(3,hp+1)}};
  save();
  begin();
- say('第 '+level+' 关通过 · '+names[level],1.4);
- hint('已进入第 '+(level+1)+' 关，移动或放弹开始。',2.5);
+ const offer=outfits.findIndex((a,i)=>!vault.owned.includes(i)&&a[1]<=vault.gold);
+ say('过关共 +'+gained+' 金币'+(offer>0?' · 可兑换'+outfits[offer][0]:''),1.55);
+ hint(brief[level],3.4);
  chime('wish')
 }
 function finish(){if(phase!=='ending'){phase='ending';timer=.65;resetInput()}}
@@ -315,9 +339,9 @@ function drop(j){
  start();const a=players[j],i=grid(a);
  if(bombs.some(b=>b.i===i))return;
  if(bombs.filter(b=>b.who===j).length>=a.cap){if(!duel)hint('等炸弹爆开，就能放下一颗。',1.1);return}
- bombs.push({i,who:j,fuse:flames.has(i)?.02:2.12,r:a.range});
+ bombs.push({i,who:j,fuse:flames.has(i)?.02:1.85,r:a.range});
  chime('plant');refresh();
- if(!duel&&level===0)hint('快转弯！躲开十字爆风。',2.06)
+ if(!duel&&level===0)hint(a.kick?'先退一格，再迎着炸弹走就能踢飞。':'放弹后快躲到拐角！',1.55)
 }
 const keys=['KeyW','KeyD','KeyS','KeyA','ArrowUp','ArrowRight','ArrowDown','ArrowLeft'];
 addEventListener('keydown',e=>{
@@ -463,23 +487,33 @@ function playerMove(p,j,dt){
  p.shield=Math.max(0,p.shield-dt);
  const q=queued[j];let d=held[j].at(-1)??-1;
  if(q&&q.until>=elapsed)d=q.d;
+ if(p.slide>=0)d=p.slide;
  if(p.i!==p.to&&(p.dir+2)%4===d&&walk(p.i)){
   [p.i,p.to]=[p.to,p.i];p.frac=1-p.frac;p.dir=d;queued[j]=null
  }
  if(p.i===p.to){
   if(!j)d=assistedTurn(p,d);
+  d=moveOnIce(p,d);
+  if(d>=0)kickAhead(p,d);
   if(!walk(neighbour(p.i,d)))d=held[j].slice().reverse().find(k=>walk(neighbour(p.i,k)))??-1;
   if(d>=0&&d===q?.d)queued[j]=null
  }
- advance(p,d,4.5+.46*(p.boots-1),dt);
+ const moving=p.i!==p.to;
+ advance(p,d,p.slide>=0?7.1:4.8+.46*(p.boots-1),dt);
+ if(p.i===p.to){
+  if(moving&&ice.has(p.i)&&walk(neighbour(p.i,p.dir))){p.slide=p.dir;queued[j]=null;if(!j)corner=null}
+  else p.slide=-1;
+  tileEffects(p)
+ }
  let i=grid(p);
  if(drops[i]&&!flames.has(i)){
   const type=drops[i];delete drops[i];
-  if(type==='bomb')p.cap=Math.min(5,p.cap+1);
-  if(type==='fire')p.range=Math.min(6,p.range+1);
+  if(type==='kick')p.kick=true;
+  if(type==='bomb'&&p.cap<4)p.cap++;
+  if(type==='fire'&&p.range<5)p.range++;
   if(type==='boot')p.boots=Math.min(4,p.boots+1);
   if(type==='heart')p.hp=Math.min(3,p.hp+1);
-  chime('up');spark(i,'#fff59f',10);refresh();if(!duel)hint(({bomb:'炸弹袋 · 可同时放 '+p.cap+' 颗炸弹',fire:'火力提升 · 爆风可延伸 '+p.range+' 格',boot:'轻巧脚步 · 速度等级 '+p.boots,heart:'爱心糖 · 生命已补充'})[type],2)
+  chime('up');spark(i,'#fff59f',10);refresh();if(!duel)hint(({kick:'金靴到手！迎着炸弹走，把它踢向夜蛾。',bomb:'炸弹袋 · 可同时放 '+p.cap+' 颗炸弹',fire:'火力提升 · 爆风可延伸 '+p.range+' 格',boot:'轻巧脚步 · 速度等级 '+p.boots,heart:'爱心糖 · 生命已补充'})[type],2)
  }
 }
 function bugMove(p,dt){
@@ -506,25 +540,30 @@ function rays(b){
  }
  return result
 }
-function detonate(){
- const now=bombs.filter(b=>b.fuse<=0);if(!now.length)return;
- let broken=new Set(),hot=new Set();
- for(const b of now){
-  for(const m of rays(b)){
-   hot.add(m);
-   if(cells[m]===2)broken.add(m);
-   const other=bombs.find(o=>o.i===m);if(other&&!now.includes(other))now.push(other)
+function blastPlan(sources){
+ const now=sources.slice(),hot=new Set(),ignited=new Set();
+ for(const b of now)for(const m of rays(b)){
+  hot.add(m);
+  if(kegs.has(m)&&!ignited.has(m)){
+   ignited.add(m);now.push({i:m,r:3,keg:true})
   }
-  spark(b.i,'#fff69e',11)
+  const other=bombs.find(o=>o.i===m);if(other&&!now.includes(other))now.push(other)
  }
+ return {hot,now}
+}
+function detonate(){
+ const due=bombs.filter(b=>b.fuse<=0);if(!due.length)return;
+ const {hot,now}=blastPlan(due);
+ for(const b of now)spark(b.i,'#fff69e',11);
+ const broken=[...hot].filter(i=>cells[i]===2);
  for(const i of broken){
-  cells[i]=0;spark(i,'#e59c65',8);
+  cells[i]=0;kegs.delete(i);spark(i,'#e59c65',8);
   if(loot[i])drops[i]=loot[i];
   if(i===door&&bugs.length)hint('星门找到了！清掉剩余夜蛾就能开门。',3)
  }
- for(let m of hot)flames.set(m,.44);
+ for(let m of hot)flames.set(m,.35);
  bombs=bombs.filter(b=>!now.includes(b));shake=.15;chime('boss');boom();
- if(now.length>1){chain++;hint('连锁引爆 · '+now.length+' 颗炸弹',1.5)}
+ if(now.length>1){chain++;hint('连锁引爆 · '+now.length+' 连爆',1.5)}
  refresh()
 }
 function update(dt){
@@ -533,17 +572,12 @@ function update(dt){
  elapsed+=dt;
  if(tipTime>0&&(tipTime-=dt)<=0)refresh();
  for(const [i,v] of flames){if(v<=dt)flames.delete(i);else flames.set(i,v-dt)}
- players.forEach((p,j)=>playerMove(p,j,dt));for(let e of bugs)bugMove(e,dt);
- for(const b of bombs)b.fuse-=dt;
- detonate();
- for(let e of bugs)if(flames.has(grid(e))){
-  e.alive=false;total++;spark(grid(e),'#ffc8ff',9);chime('kill')
- }
- let old=bugs.length;bugs=bugs.filter(e=>e.alive);
- if(old!==bugs.length){tipTime=0;refresh();if(!bugs.length){chime('wish');say('夜蛾清空 · 去找星门',1.3)}}
+ players.forEach((p,j)=>playerMove(p,j,dt));
+ for(let e of bugs)foeStep(e,dt);
+ rollBombs(dt);detonate();burnEnemies();
  for(const p of players){
-  if(p.shield<=0&&(flames.has(grid(p))||bugs.some(e=>Math.hypot(p.x-e.x,p.y-e.y)<.655))){
-   spark(grid(p),'#ff6699',10);p.hp--;p.shield=2.35;chime('leak');shake=.22;
+  if(p.shield<=0&&(flames.has(grid(p))||bugs.some(e=>!e.stun&&Math.hypot(p.x-e.x,p.y-e.y)<(e.boss?.82:.655)))){
+   spark(grid(p),'#ff6699',10);p.hp--;p.shield=2;chime('leak');shake=.22;
    if(!p.hp)p.alive=false;
    else hint('受伤了！闪烁时暂时无敌。',1.9);
    refresh()
@@ -555,8 +589,8 @@ function update(dt){
 
 
 $('share').onclick=()=>{
- const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom5';
- modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
+ const url='https://monster-xd.github.io/starplush-guard/puff/?v=boom6';
+ modal('boom沙卡拉卡','<p>扫码直接玩，或复制链接发给朋友。</p><img id="shareQR" alt="游戏分享二维码" src="data:image/png;base64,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"><textarea id="shareUrl" rows="2" aria-label="试玩链接" readonly>'+url+'</textarea>',[['返回游戏'],['复制链接']]);
  const field=$('shareUrl'),btn=$('choices').lastChild;
  field.onclick=()=>field.select();
  btn.onclick=async()=>{
@@ -592,7 +626,410 @@ function chime(id){
  a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(f<300?.34:id==='kill'?.115:.084,now+.012);
  a.gain.exponentialRampToValueAtTime(.0001,now+len);o.connect(a);a.connect(mix);o.start();o.stop(now+len+.01)
 }
+// Solo rooms: X stone, # biscuit, O exit, ~ ice, @ portal, * powder keg.
+const rooms=[
+[
+ '...#...m...',
+ '.X.X.X.X.X.',
+ '....#..#...',
+ '#X...X.#.X#',
+ '...#...#...',
+ '.X.X#X.X.X.',
+ '...#....#.m',
+ '.X.#.X.X.X.',
+ '#....#..#..',
+ '.X.X.X...XO',
+ '..#.m..#...'
+],[
+ '...#....m..',
+ '.X...X.X.X.',
+ '...~~~..#..',
+ '#X.X#X.X.X#',
+ '..~...#.~..',
+ '.X~X.X.X~X.',
+ '..~.#..m~..',
+ '#X.X.X#X.X.',
+ 'm..#..~~~.O',
+ '.X.X.X.X.X.',
+ '....m..#...'
+],[
+ '...#..#.m..',
+ '.X.X.X.X.X.',
+ '..@..#.....',
+ '#X.X.X.X.X#',
+ 'm..#....#..',
+ '.X#X.X.X.X.',
+ '...#..#...m',
+ '#X.X.X.X.X#',
+ '...#....@..',
+ '.X.X.X.X.X.',
+ '..O.m.#...m'
+],[
+ '...#.*..*.m',
+ '.X.X.X.X.X.',
+ '..*..*#.#..',
+ '#X.X.X.X.X#',
+ '...#.m...#.',
+ '*X#X.X#X.X*',
+ '...#...m.#.',
+ '.X.X.X.X.X.',
+ 'm.*..*..*..',
+ '.X.X#X.X.X.',
+ '..#...m.#.O'
+],[
+ '...#..#..m.',
+ '.X.X.X.X.X.',
+ '...#....#..',
+ '#X.X...X.X.',
+ '....#......',
+ '.X.......X#',
+ '...#..B....',
+ '.X.X...X.X.',
+ 'm...#...#..',
+ '.X.X.X.X.X.',
+ 'O..#...#...'
+]];
+const brief=[
+ '先捡右侧金靴，再迎着炸弹走就能踢飞它。',
+ '冰面会滑到尽头，离开冰面后才能转弯。',
+ '紫色传送门能抄近路，夜蛾也能穿过。',
+ '红桶会连环爆炸，放弹后躲到石墙后。',
+ '蛾王要炸三次。引它冲向炸弹再侧身躲开。'
+];
+let ice,portals,kegs,coinFx,stageGold;
+function loadRoom(){
+ ice=new Set();portals=new Map();kegs=new Set();coinFx=[];stageGold=0;
+ players.forEach(p=>{p.kick=duel||level>0;p.slide=-1});
+ if(duel)return;
+ const map=rooms[level].join(''),gates=[];
+ cells=[];bugs=[];drops={};loot={};door=map.indexOf('O');
+ [...map].forEach((v,i)=>{
+  cells[i]=v==='X'?1:'#O*'.includes(v)?2:0;
+  if(v==='~')ice.add(i);
+  if(v==='@')gates.push(i);
+  if(v==='*')kegs.add(i);
+  if(v==='m'||v==='B'){
+   const boss=v==='B';
+   bugs.push({...actor(i),kind:boss?2:level&&bugs.length%3===1?1:level>=2&&bugs.length===2?2:0,
+    dir:i>60?0:2,boss,hp:boss?3:1,stun:0,guard:0,warning:0,dash:0,nextRush:2.5})
+  }
+ });
+ if(gates.length){portals.set(gates[0],gates[1]);portals.set(gates[1],gates[0])}
+ const boxes=mixUp(cells.map((v,i)=>v===2&&i!==3&&i!==33&&i!==door&&!kegs.has(i)?i:-1).filter(i=>i>=0));
+ loot[3]='bomb';loot[33]='fire';
+ ['boot','heart','boot','bomb','fire','heart','fire','bomb'].forEach((t,k)=>{if(k<boxes.length)loot[boxes[k]]=t});
+ if(!level)drops[1]='kick'
+}
+function roomHint(){
+ if(duel)return '两边都能踢弹，先赢两局获胜！';
+ if(tipTime>0)return tip;
+ if(!bugs.length)return cells[door]===2?'清场了！炸开带金星的饼干。':'星门开了！走进金色星门过关。';
+ const boss=bugs.find(e=>e.boss);
+ if(boss)return '蛾王 '+boss.hp+'/3 · '+(boss.warning?'快离开红线！':'用炸弹拦住冲锋，记得侧身躲开。');
+ if(bugs.length===1)return '最后一只会追你，放弹后绕到拐角。';
+ if(!level&&players[0].kick)return '面对炸弹往前走，踢向夜蛾。小心爆风！';
+ return brief[level]
+}
+function tileEffects(p){
+ const i=p.i;
+ if(i!==p.to)return;
+ if(p.warped!==i)p.warped=null;
+ if(portals.has(i)&&p.warped!==i){
+  const dest=portals.get(i);
+  if(walk(dest)){
+   Object.assign(p,at(dest),{i:dest,to:dest,warped:dest,frac:0});
+   spark(i,'#dac4ff',4);spark(dest,'#f4ddff',5);
+   if(p===players[0]){corner=null;chime('up')}
+  }
+ }
+}
+function rollOne(b,d){
+ const n=neighbour(b.i,d);
+ if(!walk(n)||players.some(p=>grid(p)===n||p.to===n))return false;
+ b.from=b.i;b.i=n;b.rolling=d;b.travel=.108;b.kicked=true;
+ if(flames.has(n))b.fuse=0;
+ return true
+}
+function kickAhead(p,d){
+ if(!p.kick||d<0)return;
+ const b=bombs.find(v=>v.i===neighbour(p.i,d)&&!v.travel);
+ if(!b||!rollOne(b,d))return;
+ spark(b.from,'#fff4ba',4);chime('plant');
+ if(!duel&&!level)hint('踢中了！躲到拐角，别被爆风扫到。',1.6)
+}
+function rollBombs(dt){
+ for(const b of bombs){
+  b.fuse-=dt;
+  if(!b.travel)continue;
+  b.travel=Math.max(0,b.travel-dt);
+  if(flames.has(b.i))b.fuse=0;
+  const target=bugs.find(e=>grid(e)===b.i);
+  if(target){b.travel=0;b.fuse=0;continue}
+  if(!b.travel&&b.fuse>0)rollOne(b,b.rolling)
+ }
+}
+function moveOnIce(p,d){
+ if(p.slide>=0&&ice.has(p.i)&&walk(neighbour(p.i,p.slide)))return p.slide;
+ p.slide=-1;return d
+}
+// Shortest route to a moving target, with a more expensive fallback through biscuits.
+function pursuit(e,allowBreak){
+ const target=grid(players[0]),best=Array(121).fill(Infinity),q=[{i:e.i,dir:-1,cost:0}];best[e.i]=0;
+ while(q.length){
+  q.sort((a,b)=>b.cost-a.cost);
+  const a=q.pop();
+  if(a.i===target)return a.dir;
+  if(a.cost>best[a.i])continue;
+  for(let d=0;d<4;d++){
+   let i=neighbour(a.i,d);
+   if(i<0||cells[i]===1||bombs.some(b=>b.i===i&&i!==target))continue;
+   if(cells[i]===2&&(!allowBreak||i===door||kegs.has(i)))continue;
+   const cost=a.cost+(cells[i]===2?8:1);
+   if(portals.has(i)&&i!==target&&walk(portals.get(i)))i=portals.get(i);
+   if(cost>=best[i])continue;
+   best[i]=cost;q.push({i,dir:a.dir<0?d:a.dir,cost})
+  }
+ }
+ return -1
+}
+function endRush(e){
+ e.dash=e.warning=0;e.stun=e.boss?.94:.36;e.nextRush=elapsed+(e.boss?2.6:3.4)
+}
+function chase(e,dt){
+ if(e.huntStart===undefined){
+  e.huntStart=elapsed;e.nextRush=elapsed+(e.boss?1.8:1.25)
+ }
+ const age=elapsed-e.huntStart,me=grid(players[0]);
+ if(e.warning>0){
+  e.warning=Math.max(0,e.warning-dt);
+  if(!e.warning)e.dash=e.route.length;
+  return
+ }
+ if(e.i===e.to){
+  if(e.dash){
+   const n=neighbour(e.i,e.dir);
+   const hit=bombs.find(b=>b.i===n);
+   if(hit){hit.fuse=0;endRush(e);return}
+   if(!walk(n)){endRush(e);return}
+  }else{
+   if(e.rest>elapsed)return;
+   let d=pursuit(e,false);
+   if(d<0&&me!==e.i&&!bombs.length)d=pursuit(e,true);
+   if(d<0){e.rest=elapsed+.12;return}
+   const n=neighbour(e.i,d);
+   if(cells[n]===2){
+    e.dir=d;
+    if(e.chew!==n){e.chew=n;e.rest=elapsed+1.05;return}
+    cells[n]=0;e.chew=null;spark(n,'#ffd289',6);if(loot[n])drops[n]=loot[n];e.rest=elapsed+.38;return
+   }
+   e.chew=null;e.dir=d;
+   if(elapsed>=e.nextRush){
+    const route=[];let j=e.i;
+    for(let k=0;k<(e.boss?7:3);k++){
+     j=neighbour(j,d);
+     if(j<0||cells[j]!==0)break;
+     route.push(j);if(portals.has(j))break
+    }
+    if(route.length&&(route.includes(me)||!e.boss||elapsed>e.nextRush+1.8)){
+     e.route=route;e.warning=e.boss?.93:.7;return
+    }
+   }
+  }
+ }
+ const charging=e.dash>0;
+ advance(e,e.dir,charging?(e.boss?7:4.6):e.boss?1.62+(3-e.hp)*.22:1.7+Math.min(.92,age*.047),dt);
+ if(e.i===e.to&&charging&&!--e.dash)endRush(e)
+}
+function foeStep(e,dt){
+ e.guard=Math.max(0,e.guard-dt);
+ if(e.stun>0){e.stun=Math.max(0,e.stun-dt);return}
+ if(e.boss||bugs.length===1)chase(e,dt);else bugMove(e,dt);
+ tileEffects(e)
+}
+function burnEnemies(){
+ let kills=0;
+ for(const e of bugs){
+  if(!flames.has(grid(e))||e.guard>0)continue;
+  if(e.boss&&--e.hp>0){
+   Object.assign(e,at(grid(e)),{i:grid(e),to:grid(e),frac:0,guard:1,warning:0,dash:0,stun:.87,nextRush:elapsed+2.5});
+   spark(e.i,'#ffdfa4',12);chime('kill');hint('命中！蛾王还剩 '+e.hp+' 格生命。',1.5);continue
+  }
+  e.alive=false;total++;kills++;spark(grid(e),'#ffc8ff',9);chime('kill');
+  earn((e.boss?12:3)+(kills>1?2:0),grid(e))
+ }
+ if(kills){
+  bugs=bugs.filter(e=>e.alive);tipTime=0;
+  if(!bugs.length){chime('wish');say('夜蛾清空 · 去找星门',1)}
+  else if(kills>1)hint('一次击退 '+kills+' 只！额外 +'+2*(kills-1)+' 金币',1.8);
+  refresh()
+ }
+}
+
+function floorArt(){
+ for(const i of ice)inCell(i,()=>{
+  round(-39,-39,78,78,9,grad(-39,36,'#d4f6f5','#94d5e6'),'#e6ffff',2);
+  line(-22,2,0,-20,'#ffffffa8',5);line(-9,14,9,-4,'#ffffff96',3);
+  line(-24,33,24,33,'#78c1d3',3)
+ });
+ for(const [i] of portals)inCell(i,()=>{
+  oval(0,4,36,31,'#574079','#fbecff',3);
+  oval(0,3,30,26,grad(-24,30,'#624591','#ca91f3'),'#b792fa',4);
+  c.scale(1,.83);if(!reduced)c.rotate(clock*1.8);
+  c.beginPath();
+  for(let k=0;k<=52;k++){const a=k*.16,r=3+k*.4;c.lineTo(r*Math.cos(a),r*Math.sin(a))}
+  c.lineWidth=4;c.strokeStyle='#fff1ff';c.stroke();star(25,5,7,'#ffe196')
+ })
+}
+function drawKeg(){
+ shadow();round(-30,-30,60,64,13,grad(-29,30,'#ff956e','#bd3f36'),'#8e3d31',3);
+ for(let y of [-22,19])round(-33,y,66,8,4,'#593e3e','#eeb18a',1.5);
+ oval(0,-29,27,5,'#954a39','#ffbd88',2);
+ c.beginPath();for(const [x,y] of [[-3,-15],[12,-15],[3,-4],[13,-4],[-8,17],[-3,3],[-13,3]])c.lineTo(x,y);
+ c.closePath();c.fillStyle='#fff19e';c.fill()
+}
+function dangerMarks(){
+ for(const e of bugs){
+  if(e.chew!=null&&cells[e.chew]===2)inCell(e.chew,()=>{round(-32,-32,64,61,11,null,'#fff19c',5)});
+  if(!e.warning)continue;
+  for(const i of e.route)inCell(i,()=>{
+   round(-37,-37,74,74,10,'#f56c5245','#d95240',3);
+   c.rotate(e.dir*PI/2);for(const k of [-1,1])line(0,-9,13*k,3,'#bc392e',6)
+  })
+ }
+}
+function foeArt(p){
+ const size=p.boss?100:(p.kind===2?74:68)+(reduced?0:4*Math.sin(12*clock+p.i));
+ if(p.guard&&!reduced&&Math.sin(clock*29)<0)c.globalAlpha=.55;
+ if(p.stun)c.rotate(.24);
+ c.drawImage(tiles['bug'+p.kind],-size/2,-size/2,size,size);
+ if(p.boss){
+  c.beginPath();for(const [x,y] of [[-19,-23],[-24,-42],[-11,-35],[0,-51],[11,-35],[24,-42],[19,-23]])c.lineTo(x,y);
+  c.closePath();c.fillStyle='#ffc64b';c.fill();c.lineWidth=2.7;c.strokeStyle='#83472a';c.stroke();
+  for(let k=0;k<3;k++)round(-29+k*20,32,18,8,3,k<p.hp?'#ff7666':'#724459','#fff7d0',1.7)
+ }
+ if(p.warning){
+  oval(22,-23,15,15,'#c74034','#fff8df',2.5);line(22,-31,22,-23,'white',5);oval(22,-16,2.7,2.7,'white')
+ }
+ if(p.stun)for(let k of [-1,1])star(27*k,-23,9,'#ffec86','#8e6634')
+}
+function drawRolling(b){
+ c.save();const u=b.travel?b.travel/.108:0;
+ c.translate(40+80*(X(b.i)-u*dirs[b.rolling??0][0]),40+80*(Y(b.i)-u*dirs[b.rolling??0][1]));
+ if(u&&!reduced){
+  const [x,y]=dirs[b.rolling];
+  for(let k of [-1,1])line(-x*31-y*k*9,-y*31+x*k*9,-x*53-y*k*9,-y*53+x*k*9,'#fff5b9',4)
+ }
+ drawBomb(b);c.restore()
+}
+function goldNumbers(dt){
+ for(const g of coinFx){
+  g.age+=dt;
+  c.save();c.globalAlpha=Math.min(1,(1.12-g.age)*3);c.textAlign='center';c.font='900 32px Arial';
+  c.lineWidth=6;c.strokeStyle='#704223';c.fillStyle='#ffe37e';
+  const x=40+X(g.i)*80,y=Math.max(37,50+Y(g.i)*80-g.age*63);
+  c.strokeText('+'+g.n,x,y);c.fillText('+'+g.n,x,y);c.restore()
+ }
+ coinFx=coinFx.filter(g=>g.age<1.1)
+}
+
+const closetKey='starplush-closet-v1';
+const outfits=[
+ ['紫绒星',0,'#f2e8f4'],['薄荷芽',18,'#deefe2'],['桃桃结',42,'#f7e2de'],['深海船长',68,'#deedf6'],['月光巫师',98,'#e7e3f5']
+];
+let vault={gold:0,owned:[0],wear:0},memoryOnly=false;
+try{
+ const v=JSON.parse(localStorage.getItem(closetKey));
+ if(v&&Number.isSafeInteger(v.gold)&&v.gold>=0&&Array.isArray(v.owned)&&v.owned.includes(0)&&outfits[v.wear]&&v.owned.includes(v.wear))vault=v
+}catch{memoryOnly=true}
+const looks=[];
+function wallet(){
+ $('balance').textContent=vault.gold>9999?'9999+':vault.gold;
+ $('closet').setAttribute('aria-label','星星衣橱，'+vault.gold+' 金币')
+}
+function saveLooks(){
+ try{localStorage.setItem(closetKey,JSON.stringify(vault))}catch{memoryOnly=true}
+ wallet()
+}
+function earn(n,i){
+ if(duel)return;
+ vault.gold+=n;stageGold+=n;saveLooks();
+ if(i!=null)coinFx.push({n,i,age:0})
+}
+function mascotArt(){
+ document.querySelectorAll('.mascot').forEach(el=>{
+  const g=el.getContext('2d');g.clearRect(0,0,160,160);g.drawImage(looks[duel?0:vault.wear],0,0,160,160)
+ })
+}
+function makeLooks(){
+ looks.push(stars[0]);
+ const tint=[[0,0,0],[.49,1.09,.91],[1.22,.78,.76],[.48,.86,1.17],[.69,.58,.96]];
+ for(let k=1;k<5;k++){
+  const skin=canvas(200),prev=c;c=skin.getContext('2d');
+  c.drawImage(stars[0],0,0);
+  try{const pixels=c.getImageData(0,0,200,200),a=pixels.data;
+  for(let j=0;j<a.length;j+=4){
+   const r=a[j],g=a[j+1],b=a[j+2];
+   if(!a[j+3]||b<g+7||r>b+12||b<68)continue;
+   const l=.3*r+.32*g+.38*b;
+   for(let t=0;t<3;t++)a[j+t]=l*tint[k][t]+Math.max(0,l-177)*.58
+  }
+  c.putImageData(pixels,0,0)}catch{c.globalCompositeOperation='source-atop';c.fillStyle=['','#40c78d66','#ff946166','#378bcb66','#39258c77'][k];c.fillRect(0,0,200,200);c.globalCompositeOperation='source-over'}c.lineCap=c.lineJoin='round';
+  const shape=(pts,fill,stroke)=>{
+   c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.closePath();c.fillStyle=fill;c.fill();
+   c.strokeStyle=stroke;c.lineWidth=4;c.stroke()
+  };
+  if(k===1){
+   line(101,45,103,25,'#2c7952',6);
+   c.save();c.translate(86,24);c.rotate(.45);oval(0,0,20,10,'#9aca64','#336948',4);c.restore();
+   c.save();c.translate(120,18);c.rotate(-.45);oval(0,0,22,11,'#badd79','#336948',4);c.restore();
+   line(110,23,125,16,'#f7ffb2',3)
+  }else if(k===2){
+   c.save();c.translate(135,49);c.rotate(.44);
+   for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    shape([[0,0],[20,-17],[32,-16],[35,8],[29,18],[12,12]],'#f16773','#9d4057');
+    line(8,-1,21,-5,'#ffb5a4',4);c.restore()
+   }
+   oval(0,0,10,11,'#ffdc8f','#a24b3d',3);c.restore()
+  }else if(k===3){
+   c.save();c.translate(98,33);c.rotate(-.12);
+   oval(0,0,43,23,'#fff7d9','#244665',4);round(-34,4,68,18,7,'#294766','#192952',4);
+   oval(0,22,31,5,'#1c3453');line(-29,14,29,14,'#f8c466',4);
+   oval(0,1,13,13,'#214963','#fecb64',3);star(0,1,10,'#ffe395');c.restore()
+  }else{
+   c.save();c.translate(103,40);c.rotate(.18);
+   shape([[-32,7],[-21,-27],[9,-42],[34,-34],[13,-28],[32,5]],'#433365','#302542');
+   line(-25,-3,24,-3,'#f3ba5a',8);oval(0,9,54,10,'#59498c','#34294e',4);
+   star(0,-8,12,'#ffeb93','#ad642f',2);star(35,-30,7,'#ffed9a');c.restore()
+  }
+  c=prev;looks.push(skin)
+ }
+ wallet()
+}
+function openCloset(n=vault.wear){
+ if(duel||!ready||phase==='ending')return;
+ const [name,cost,bg]=outfits[n],own=vault.owned.includes(n),current=n===vault.wear;
+ const labels=outfits.map(([title,price,color],i)=>'<button data-outfit="'+i+'" aria-pressed="'+(i===n)+'" style="--tile:'+color+'"><canvas width="160" height="160"></canvas><b>'+title+'</b><small>'+(i===vault.wear?'穿戴中':vault.owned.includes(i)?'已拥有':price+' 金币')+'</small></button>').join('');
+ const action=current?'已穿戴':own?'立即穿戴':vault.gold<cost?'还差 '+(cost-vault.gold)+' 金币':cost+' 金币兑换并穿戴';
+ modal('星星衣橱','<div id="closetView"><div id="tryOn" style="--tile:'+bg+'"><canvas width="200" height="200"></canvas><div><strong>'+name+'</strong><br>我的金币 <b>'+vault.gold+'</b></div></div><div id="rack">'+labels+'</div><p>击退夜蛾 +3　连击额外 +2　过关 +10</p><small>'+(memoryOnly?'浏览器无法保存，刷新后本次奖励会消失。':'仅改变单人外观 · 保存在本机浏览器')+'</small></div>',[['返回游戏'],[action,()=>{
+   if(!vault.owned.includes(n)){
+    if(vault.gold<cost)return;
+    vault.gold-=cost;vault.owned.push(n)
+   }
+   vault.wear=n;saveLooks();mascotArt();chime('wish');hint('已换上「'+name+'」',1.6)
+ }]]);
+ $('choices').lastChild.disabled=current||(!own&&vault.gold<cost);
+ $('tryOn').firstChild.getContext('2d').drawImage(looks[n],0,0,200,200);
+ $('rack').querySelectorAll('button').forEach((b,i)=>{
+  b.firstChild.getContext('2d').drawImage(looks[i],0,0,160,160);
+  b.onclick=()=>openCloset(i)
+ })
+}
+$('closet').onclick=()=>{if(canPlay())openCloset()};
+
+
 const icons={
+ kick:'<path d="M7 3h10v9q6 0 6 7v2H6z" fill="#ffc74f" stroke="#9a542b" stroke-width="1.5"/><path d="M6 17h16M7 7h5" stroke="#fff7cb"/><path d="M1 6h3M1 11h3M2 16h2" stroke="#b36127"/>',
  bomb:'<path stroke="#88554b" stroke-width="2.4" d="M14 7q2-5 5-3"/><circle cx="10.5" cy="14" r="8.4" fill="#334946" stroke="#1e3737" stroke-width="1.2"/><path stroke="#cfdfcc" d="M5.8 13q.3-2.9 3-3.3"/><path fill="#ffd548" stroke="#ff954a" stroke-width="1" d="m19 1 1.2 2.3L23 4l-2 2 .3 2.7L19 7.5 16.5 9l.4-2.9-2-2 2.8-.5Z"/>',
  fire:'<path fill="#ff9653" stroke="#e66348" stroke-width="1.3" d="M12 1Q21 9 20 15a8 8 0 0 1-16-1Q4 9 8 6v5Q12 8 12 1Z"/><path fill="#ffed81" stroke="none" d="M13 10q8 10-1 11-7-1 1-11"/>',
  boot:'<path stroke="#457269" stroke-width="1.4" fill="#8dbeb0" d="M5 3h10v9q8 0 7 7v2H4z"/><path d="M4 18h17M7 7h5" stroke="#e9fbff"/>',
@@ -613,7 +1050,8 @@ function refresh(){
  $('readout').hidden=duel;$('bombs').textContent=p.cap-bombs.filter(b=>b.who===0).length;$('range').textContent=p.range;$('speed').textContent=p.boots;
  $('controls').hidden=duel;
  $('keys').innerHTML=duel?'紫星　WASD 移动 · 空格放弹<br>金星　方向键移动 · 回车放弹':'方向键 / WASD 移动　 空格放弹';
- $('hint').textContent=duel?'同屏对战，先赢两局获胜！':tipTime>0?tip:!bugs.length?cells[door]===2?'夜蛾已清空，炸开带金色标记的饼干。':'星门开了！走进金色星门过关。':phase==='ready'&&level===0?'操控左上角的紫星，走到饼干旁放弹。':cells[door]===0?'星门已出现，击退剩余夜蛾就能过关。':['炸掉夜蛾，再从带金色标记的饼干下找到出口。','红色夜蛾跑得快，在它前面放弹。','蓝色夜蛾会追你，引它走进爆风。','用爆风点燃另一颗炸弹，打出连锁。','最后一关！消灭夜蛾，找到星门。'][level]
+ $('closet').hidden=duel;
+ $('hint').textContent=roomHint()
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function boom(){
@@ -724,39 +1162,42 @@ function drawActor(p,j){
  }
  c.translate(0,-3-Math.abs(hop)*(walking?5:1.7));c.rotate(hop*(walking?.095:.023));
  if(bug){
-  const w=(p.kind===2?74:68)+(reduced?0:4*Math.sin(12*clock+p.i));
-  c.drawImage(tiles['bug'+p.kind],-w/2,-34,w,68)
+  foeArt(p)
  }else{
   c.scale(p.dir===3?-1:1,1);
-  c.drawImage(stars[j],-41,-39,82,82)
+  c.drawImage(duel?stars[j]:looks[vault.wear],-41,-39,82,82)
  }
  c.restore()
 }
 function draw(dt){
  c=ctx;c.clearRect(0,0,880,880);c.save();c.lineCap=c.lineJoin='round';
  if(shake>0&&!reduced)c.translate(shake*Math.sin(clock*105)*16,shake*Math.sin(clock*143)*13);
- c.drawImage(board,0,0);
+ c.drawImage(board,0,0);floorArt();
  for(let i=0;i<121;i++){
-  if(cells[i]===2)c.drawImage(i===door?tiles.star:tiles.box,X(i)*80,Y(i)*80);
+  if(kegs.has(i))inCell(i,drawKeg);
+  else if(cells[i]===2)c.drawImage(i===door?tiles.star:tiles.box,X(i)*80,Y(i)*80);
   else if(i===door)inCell(i,()=>gate(!bugs.length));
   if(drops[i])inCell(i,()=>{
    const y=reduced?0:Math.sin(clock*4)*3;shadow(23,25);oval(0,y,28,28,'#fff9d7','#ffce78',3);
    c.drawImage(pickups[drops[i]],-20,y-20,40,40)
   })
  }
- for(let b of bombs){
-  if(b.fuse<.67||!duel&&level===0)for(let i of rays(b))inCell(i,()=>{
-   if(cells[i]!==0)return;
-   const hot=b.fuse<.67;round(-35,-35,70,70,11,hot?'#ff5b5275':'#ffc26a45',hot?'#ff7168':'#fff0ae',2)
-  });
-  inCell(b.i,()=>drawBomb(b))
- }
+ dangerMarks();
+ const soon=bombs.filter(b=>b.fuse<.67);
+ const hot=soon.length?blastPlan(soon).hot:new Set();
+ const forecast=!duel&&(level===0||level===3)&&bombs.length?blastPlan(bombs).hot:hot;
+ for(const i of forecast)inCell(i,()=>{
+  if(cells[i]!==0&&!kegs.has(i))return;
+  const danger=hot.has(i);
+  round(-35,-35,70,70,11,danger?'#ff5b5275':'#ffc26a45',danger?'#ff7168':'#fff0ae',2)
+ });
+ for(const b of bombs)drawRolling(b);
  for(const e of bugs)drawActor(e,-1);
  players.forEach((p,j)=>{if(p.alive)drawActor(p,j)});
  for(let b of bombs)if(players.some(p=>grid(p)===b.i))inCell(b.i,()=>{
   c.translate(21,18);c.scale(.62,.62);drawBomb(b)
  });
- if(phase==='ready'&&!duel){
+ if(phase==='ready'&&!duel&&level>0){
   c.save();c.translate(89+(reduced?0:4*Math.cos(clock*4)),40);
   for(let j=0;j<2;j++){let x=j*13;
    for(let k of [-1,1]){line(x,11*k,x+10,0,'#fff8dc',10);line(x,11*k,x+10,0,'#935d40',5)}
@@ -764,7 +1205,7 @@ function draw(dt){
  }
  for(let [i,v] of flames)inCell(i,()=>drawFire(i,v));
  for(let f of fx){f.t+=dt;const u=f.t/.5;if(u<1)star(f.x+f.vx*f.t,f.y+f.vy*f.t+180*f.t*f.t,8*(1-u),f.col)}
- fx=fx.filter(f=>f.t<.5);c.restore()
+ fx=fx.filter(f=>f.t<.5);goldNumbers(dt);c.restore()
 }
 let previous=performance.now();
 function frame(now){
@@ -800,7 +1241,7 @@ function prepareStars(){
  document.querySelectorAll('.mascot').forEach(el=>el.getContext('2d').drawImage(stars[0],0,0,160,160))
 }
 function launch(){
- sprites();prepareStars();bake('stone',stone);bake('box',()=>biscuit());bake('star',()=>biscuit(true));
+ sprites();prepareStars();makeLooks();bake('stone',stone);bake('box',()=>biscuit());bake('star',()=>biscuit(true));
  for(let k=0;k<3;k++)bake('bug'+k,()=>{
   if(k===1)c.filter='sepia(.7) saturate(4) hue-rotate(310deg)';
   if(k===2)c.filter='sepia(.8) saturate(5) hue-rotate(155deg)';
